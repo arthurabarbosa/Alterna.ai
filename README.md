@@ -2,34 +2,43 @@
 
 <h1 align="center">Alterna.ai</h1>
 
-<p align="center">Um cliente de YouTube para desktop, sem Shorts e sem distração, com dois modos: <b>Estudo</b> e <b>Standard</b>.</p>
+<p align="center">A distraction-free desktop YouTube client with no Shorts and two modes: <b>Study</b> and <b>Standard</b>.</p>
 
-<p align="center"><img src="docs/screenshots/inscricoes.png" alt="Tela de inscrições no modo Estudo"></p>
+<p align="center"><img src="docs/screenshots/inscricoes.png" alt="Subscriptions screen in Study mode"></p>
 
-## Nota importante
-Por motivos de transparência, o aplicativo foi desenvolvido com grande auxílio de ferramentas de IA, sendo voltado APENAS para propósitos de estudo e uso pessoal. Não houve ou há qualquer tipo de intenção em comercializar o Alterna, apenas considerei que a ideia era boa demais para ser reservada só ao meu workspace pessoal.
+## Important note
 
-## Por quê
+**ENGLISH**
 
-O YouTube é ótimo para aprender programação, mas a página inicial mistura tudo: um tutorial de Rust ao lado de Shorts, gameplay e futebol. O Alterna.ai separa o que é estudo do que é lazer e tira o que atrapalha.
+For transparency, I want to make it clear that this app was built with heavy assistance from AI tools and is intended ONLY for study purposes and personal use on your local machine. There was never, and there is no, intention of selling Alterna. I simply thought the idea was too good to keep only in my personal workspace.
 
-## Funcionalidades
+**PORTUGUÊS**
 
-- **Sem Shorts** em lugar nenhum: inscrições, busca, sugestões e player.
-- **Dois modos** (tecla `M`):
-  - **Estudo**: só programação e tecnologia. Um classificador por pontos lê os títulos (termos de programação somam pontos, termos de jogos, esportes e review de hardware tiram).
-  - **Standard**: todo o resto.
-  - Cada canal fica num modo automaticamente, e dá para ajustar.
-- **Para você**: recomendações a partir do seu histórico em cada modo, da página inicial da sua conta e de tópicos que você escolhe.
-- **Login com a conta do YouTube**: traz inscrições e histórico, e o que você assiste conta no seu histórico (e ensina o algoritmo).
-- **Player tipo cinema**: o vídeo ocupa a janela inteira, sem comentários nem sugestões em volta.
-- **Bloqueador de anúncios** no player (dá para desligar).
-- **Playlists** com tempo total, tempo assistido, quanto falta e "continuar de onde parei".
-- **Marcar como assistido** em qualquer vídeo.
-- **Abas** estilo navegador (`Ctrl+T`, `Ctrl+W`, `Ctrl+Tab`, clique do meio).
-- Visual inspirado no macOS, tema claro/escuro, cor de cada modo personalizável, rolagem suave.
+Por motivos de transparência, quero deixar claro que o aplicativo foi desenvolvido com grande auxílio de ferramentas de IA, sendo voltado APENAS para propósitos de estudo e uso pessoal na sua máquina local. Não houve ou há qualquer tipo de intenção em comercializar o Alterna, apenas considerei que a ideia era boa demais para ser reservada só ao meu workspace pessoal.
 
-| Para você (Estudo) | Modo Standard |
+## Why
+
+YouTube is great for learning programming, but the home page mixes everything together: a Rust tutorial next to Shorts, gameplay and football. Alterna.ai separates study from leisure and removes what gets in the way.
+
+## Features
+
+- **No Shorts** anywhere: subscriptions, search, recommendations and player.
+- **Two modes** (`M` key):
+  - **Study**: programming and tech only. A score-based classifier reads video titles (programming terms add points; gaming, sports and hardware review terms subtract).
+  - **Standard**: everything else.
+  - Each channel is assigned to a mode automatically, and you can adjust it.
+- **For you**: recommendations based on your history in each mode, your account's home page and topics you choose.
+- **YouTube account login**: brings in your subscriptions and history, and what you watch counts toward your history (and trains the algorithm).
+- **Cinema-style player**: the video fills the whole window, with no comments or suggestions around it.
+- **Ad blocker** in the player (can be turned off).
+- **Playlists** with total time, watched time, time remaining and "continue where I left off".
+- **Mark as watched** on any video.
+- **Browser-style tabs** (`Ctrl+T`, `Ctrl+W`, `Ctrl+Tab`, middle click).
+- macOS-inspired look, light/dark theme, customizable color per mode, smooth scrolling.
+
+> The interface is currently in Portuguese.
+
+| For you (Study) | Standard mode |
 |---|---|
 | ![](docs/screenshots/para-voce.png) | ![](docs/screenshots/modo-standard.png) |
 
@@ -37,34 +46,36 @@ O YouTube é ótimo para aprender programação, mas a página inicial mistura t
 |---|---|
 | ![](docs/screenshots/playlist.png) | ![](docs/screenshots/player.png) |
 
-## Como rodar
+## Getting started
 
-Precisa do [Node.js](https://nodejs.org) (versão 20 ou mais nova). No momento, o app só foi testado no Windows.
+Requires [Node.js](https://nodejs.org) 20 or newer. So far the app has only been tested on Windows.
 
 ```bash
 npm install
 npm start
 ```
 
-Para instalar como app no Windows (gera o `Alterna.ai.exe` e cria o atalho no Menu Iniciar), rode o `Instalar.cmd`.
+To install it as a Windows app (builds `Alterna.ai.exe` and adds a Start Menu shortcut), run `Instalar.cmd`.
 
-## Como funciona
+A ready-to-run Windows build is also available on the [Releases](https://github.com/arthurabarbosa/Alterna.ai/releases) page.
 
-- **Electron**, com HTML, CSS e JavaScript puros na interface (sem framework).
-- `main/yt.js`: cliente da API interna do YouTube (InnerTube), o mesmo caminho usado por projetos como FreeTube e NewPipe. Não precisa de chave de API.
-- `main/engine.js`: feeds por modo, recomendações, sincronização da conta, importação do Google Takeout.
-- `main/classify.js`: o classificador de "isso é estudo?".
-- `main/player-preload.js`: transforma a página do YouTube num player de cinema e bloqueia anúncios.
-- `ui/`: a interface.
+## How it works
 
-Os dados ficam só no seu computador (`%APPDATA%\Foco`).
+- **Electron**, with plain HTML, CSS and JavaScript for the interface (no framework).
+- `main/yt.js`: client for YouTube's internal API (InnerTube), the same approach used by projects like FreeTube and NewPipe. No API key needed.
+- `main/engine.js`: per-mode feeds, recommendations, account sync, Google Takeout import.
+- `main/classify.js`: the "is this study material?" classifier.
+- `main/player-preload.js`: turns the YouTube page into a cinema-style player and blocks ads.
+- `ui/`: the interface.
 
-## Sobre o projeto
+All data stays on your computer (`%APPDATA%\Foco`).
 
-Projeto pessoal, construído com ajuda de IA. A ideia, as funcionalidades e as decisões de produto são minhas.
+## About
 
-O app não tem vínculo com o YouTube nem com o Google. Ele usa APIs não oficiais e bloqueia anúncios, o que vai contra os termos de uso do YouTube. Use por sua conta e risco.
+Personal project, built with AI assistance. The idea, features and product decisions are mine.
 
-## Licença
+This app is not affiliated with YouTube or Google. It uses unofficial APIs and blocks ads, which goes against YouTube's Terms of Service. Use at your own risk.
+
+## License
 
 [MIT](LICENSE)
