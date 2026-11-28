@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self'; connect-src 'self'">
+<title>Alterna.ai</title>
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-mode="study">
+<div class="app">
+  <!-- ================================================= barra lateral -->
+  <aside class="sidebar">
+    <div class="brand drag"><svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><rect class="logo-body" x=".5" y=".5" width="23" height="23" rx="6.5"/><path class="logo-back" d="M6 6.4v11.2l8.4-5.6z"/><path class="logo-play" d="M10.2 6.4v11.2l8.4-5.6z"/></svg><span>Alterna<em>.ai</em></span></div>
+
+    <div class="seg-mode no-drag" role="tablist" aria-label="Modo">
+      <span class="seg-thumb"></span>
+      <button data-mode="study" role="tab" title="Estudo  (M)"><svg viewBox="0 0 20 20"><path d="M6.5 6 2.5 10l4 4M13.5 6l4 4-4 4"/></svg>Estudo</button>
+      <button data-mode="daily" role="tab" title="Standard  (M)"><svg viewBox="0 0 20 20"><path d="M6 9.5h3M7.5 8v3M12.8 10h.01M14.6 8.6h.01M14.4 5H5.6a3.3 3.3 0 0 0-3.3 3l-.5 5a2.3 2.3 0 0 0 4.1 1.5l1-1.4h6.2l1 1.4a2.3 2.3 0 0 0 4.1-1.5l-.5-5a3.3 3.3 0 0 0-3.3-3Z"/></svg>Standard</button>
+    </div>
+
+    <nav class="side-scroll">
+      <div class="side-h">Biblioteca</div>
+      <a href="#/feed" data-route="feed"><svg viewBox="0 0 20 20"><rect x="3" y="4.5" width="14" height="11" rx="2.5"/><path d="m8.6 8 3.4 2-3.4 2z" class="fill"/></svg>Inscrições</a>
+      <a href="#/discover" data-route="discover"><svg viewBox="0 0 20 20"><path d="M10 2.8 11.7 8.3l5.5 1.7-5.5 1.7L10 17.2l-1.7-5.5L2.8 10l5.5-1.7z"/></svg>Para você</a>
+      <a href="#/playlists" data-route="playlists"><svg viewBox="0 0 20 20"><path d="M3.5 5.5h9M3.5 10h9M3.5 14.5h5.5"/><path d="m13.5 12.5 3.5 2-3.5 2z" class="fill"/></svg>Playlists</a>
+      <a href="#/later" data-route="later"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7"/><path d="M10 6v4l2.6 1.6"/></svg>Ver depois</a>
+      <a href="#/history" data-route="history"><svg viewBox="0 0 20 20"><path d="M3.3 10a6.7 6.7 0 1 0 2-4.8L3.3 7.2M3.3 3.5v3.7H7"/><path d="M10 6.7V10l2.2 1.3"/></svg>Histórico</a>
+      <div class="side-h">Canais <a href="#/channels" class="side-more" data-route="channels">Gerenciar</a></div>
+      <div id="sideChannels"></div>
+    </nav>
+
+    <div class="side-foot">
+      <button id="accountBtn" class="account"></button>
+      <button class="icon-btn" id="themeBtn" title="Tema" aria-label="Alternar tema"></button>
+      <a href="#/settings" data-route="settings" class="icon-btn" title="Ajustes" aria-label="Ajustes"><svg viewBox="0 0 20 20"><path d="M3.5 6.5h7M14.5 6.5h2M3.5 13.5h2M9.5 13.5h7"/><circle cx="12.5" cy="6.5" r="2"/><circle cx="7.5" cy="13.5" r="2"/></svg></a>
+    </div>
+  </aside>
+
+  <!-- ================================================= conteúdo -->
+  <section class="content">
+    <header class="toolbar drag">
+      <div class="nav-arrows no-drag">
+        <button class="icon-btn" id="back" aria-label="Voltar" title="Voltar"><svg viewBox="0 0 20 20"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg></button>
+        <button class="icon-btn" id="fwd" aria-label="Avançar" title="Avançar"><svg viewBox="0 0 20 20"><path d="M7.5 4.5 13 10l-5.5 5.5"/></svg></button>
+      </div>
+      <button class="icon-btn tab-add no-drag" id="tabAdd" title="Nova aba (Ctrl+T)" aria-label="Nova aba"><svg viewBox="0 0 20 20"><path d="M10 5v10M5 10h10"/></svg></button>
+      <div class="tabs" id="tabs"></div>
+      <div class="tb-title" id="tbTitle"></div>
+      <span class="flex"></span>
+      <div class="tb-actions no-drag" id="tbActions"></div>
+      <form id="search" class="search no-drag" role="search">
+        <svg viewBox="0 0 20 20"><circle cx="8.8" cy="8.8" r="5.3"/><path d="m16 16-3.4-3.4"/></svg>
+        <input id="q" type="search" placeholder="Buscar" autocomplete="off" spellcheck="false">
+        <kbd>/</kbd>
+      </form>
+      <div class="winctl no-drag">
+        <button data-win="minimize" title="Minimizar" aria-label="Minimizar">&#xE921;</button>
+        <button data-win="zoom" title="Maximizar" aria-label="Maximizar"><span class="i-max">&#xE922;</span><span class="i-restore">&#xE923;</span></button>
+        <button data-win="close" title="Fechar" aria-label="Fechar" class="w-close">&#xE8BB;</button>
+      </div>
+    </header>
+    <main id="view" tabindex="-1"></main>
+  </section>
+</div>
+
+<!-- ================================================= player (cinema) -->
+<section id="player" hidden aria-label="Player">
+  <div class="p-stage" id="pStage"></div>
+  <div class="hud drag" id="hud">
+    <button class="hud-btn no-drag" id="pBack" title="Voltar (Esc)"><svg viewBox="0 0 20 20"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg>Voltar</button>
+    <div class="hud-title"><b id="pTitle"></b><span id="pChannel"></span></div>
+    <div class="hud-right no-drag">
+      <button class="hud-btn" id="pDone" title="Marcar como assistido"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.2"/><path d="m6.9 10.2 2.2 2.2 4.1-4.4"/></svg></button>
+      <button class="hud-btn" id="pLater" title="Ver depois"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7"/><path d="M10 6v4l2.6 1.6"/></svg></button>
+      <button class="hud-btn" id="pExternal" title="Abrir no navegador"><svg viewBox="0 0 20 20"><path d="M11 3.5h5.5V9M16.5 3.5 9 11M14 12v3a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 4 15V7.5A1.5 1.5 0 0 1 5.5 6h3"/></svg></button>
+      <button class="hud-btn" id="pPanel" title="Informações e próximos (I)"><svg viewBox="0 0 20 20"><rect x="2.5" y="3.5" width="15" height="13" rx="2.5"/><path d="M12.5 3.5v13"/></svg></button>
+    </div>
+    <div class="winctl winctl-hud no-drag">
+        <button data-win="minimize" title="Minimizar" aria-label="Minimizar">&#xE921;</button>
+        <button data-win="zoom" title="Maximizar" aria-label="Maximizar"><span class="i-max">&#xE922;</span><span class="i-restore">&#xE923;</span></button>
+        <button data-win="close" title="Fechar" aria-label="Fechar" class="w-close">&#xE8BB;</button>
+      </div>
+  </div>
+  <aside class="p-panel" id="pPanelBox">
+    <div id="pInfo"></div>
+    <div class="p-h"><span id="pNextTitle">A seguir</span> <span id="pModeTag"></span></div>
+    <div id="pRelated" class="mini-list"></div>
+  </aside>
+</section>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="sheet" hidden></div>
+<script src="smooth.js"></script>
+<script src="tabs.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
