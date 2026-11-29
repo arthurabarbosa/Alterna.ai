@@ -27,16 +27,17 @@ YouTube is great for learning programming, but the home page mixes everything to
   - **Study**: programming and tech only. A score-based classifier reads video titles (programming terms add points; gaming, sports and hardware review terms subtract).
   - **Standard**: everything else.
   - Each channel is assigned to a mode automatically, and you can adjust it.
-- **For you**: recommendations based on your history in each mode, your account's home page and topics you choose.
+- **For you**: topic blocks based on what you actually watch ("Because you like chess", "Because you watch …"), followed by a varied mix from your history, account and chosen topics.
 - **YouTube account login**: brings in your subscriptions and history, and what you watch counts toward your history (and trains the algorithm).
 - **Cinema-style player**: the video fills the whole window, with no comments or suggestions around it.
 - **Ad blocker** in the player (can be turned off).
 - **Playlists** with total time, watched time, time remaining and "continue where I left off".
 - **Mark as watched** on any video.
-- **Browser-style tabs** (`Ctrl+T`, `Ctrl+W`, `Ctrl+Tab`, middle click).
+- **Browser-style tabs** (`Ctrl+T`, `Ctrl+W`, `Ctrl+Tab`, middle click, right click). Going back from a video turns it into a tab that resumes where you stopped; move the mouse to the top of the player to switch tabs.
+- **YouTube Music** built in, with a mini player in the sidebar.
+- **Open browser links in the app** (see below).
+- **Portuguese and English** interface.
 - macOS-inspired look, light/dark theme, customizable color per mode, smooth scrolling.
-
-> The interface is currently in Portuguese.
 
 | For you (Study) | Standard mode |
 |---|---|
@@ -45,6 +46,10 @@ YouTube is great for learning programming, but the home page mixes everything to
 | Playlist | Player |
 |---|---|
 | ![](docs/screenshots/playlist.png) | ![](docs/screenshots/player.png) |
+
+**Light theme**
+
+![Subscriptions in light theme](docs/screenshots/tema-claro.png)
 
 ## Getting started
 
@@ -59,12 +64,23 @@ To install it as a Windows app (builds `Alterna.ai.exe` and adds a Start Menu sh
 
 A ready-to-run Windows build is also available on the [Releases](https://github.com/arthurabarbosa/Alterna.ai/releases) page.
 
+## Opening browser links in the app
+
+The installed app registers the `alterna://` protocol. Pick one:
+
+- **Automatic:** install [Violentmonkey](https://violentmonkey.github.io/) or Tampermonkey and add [`browser/alterna.user.js`](browser/alterna.user.js) (the app can copy it for you in Settings).
+- **One click, no extension:** create a bookmark with the address `javascript:location.href='alterna://open?url='+encodeURIComponent(location.href)`.
+
+You can also drag a YouTube link onto the window or paste it with `Ctrl+V`.
+
 ## How it works
 
 - **Electron**, with plain HTML, CSS and JavaScript for the interface (no framework).
 - `main/yt.js`: client for YouTube's internal API (InnerTube), the same approach used by projects like FreeTube and NewPipe. No API key needed.
 - `main/engine.js`: per-mode feeds, recommendations, account sync, Google Takeout import.
 - `main/classify.js`: the "is this study material?" classifier.
+- `main/topics.js`: the interests behind the "For you" blocks.
+- `main/links.js`: turns YouTube links into app screens.
 - `main/player-preload.js`: turns the YouTube page into a cinema-style player and blocks ads.
 - `ui/`: the interface.
 
