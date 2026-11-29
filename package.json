@@ -1,7 +1,7 @@
 {
   "name": "alterna-ai",
   "productName": "Alterna.ai",
-  "version": "2.1.0",
+  "version": "1.0.2",
   "description": "YouTube focado: sem Shorts, com modos Estudo e Standard",
   "main": "main/main.js",
   "private": true,

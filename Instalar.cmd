@@ -8,7 +8,7 @@ if not exist "node_modules\electron\dist\electron.exe" (
   call npm install --no-audit --no-fund || (echo Falhou o npm install. & pause & exit /b 1)
 )
 echo Gerando o Alterna.ai.exe...
-call npx @electron/packager . Alterna.ai --platform=win32 --arch=x64 --icon=build/icon.ico --out=dist --overwrite --app-version=2.1.0 --win32metadata.ProductName=Alterna.ai --win32metadata.FileDescription=Alterna.ai --win32metadata.CompanyName=Alterna.ai --ignore="^/dist" --ignore="^/docs" --ignore="^/design" || (echo Falhou ao gerar. & pause & exit /b 1)
+call npx @electron/packager . Alterna.ai --platform=win32 --arch=x64 --icon=build/icon.ico --out=dist --overwrite --app-version=1.0.2 --win32metadata.ProductName=Alterna.ai --win32metadata.FileDescription=Alterna.ai --win32metadata.CompanyName=Alterna.ai --ignore="^/dist" --ignore="^/docs" --ignore="^/design" || (echo Falhou ao gerar. & pause & exit /b 1)
 robocopy "dist\Alterna.ai-win32-x64" "%LOCALAPPDATA%\Programs\Alterna.ai" /MIR /NFL /NDL /NJH /NJS /NP >nul
 powershell -NoProfile -ExecutionPolicy Bypass -Command ^
   "$exe = Join-Path $env:LOCALAPPDATA 'Programs\Alterna.ai\Alterna.ai.exe'; $s = New-Object -ComObject WScript.Shell;" ^
