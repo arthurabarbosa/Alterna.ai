@@ -196,7 +196,12 @@ body.side-mini .account { flex: none; padding: 4px; border: 0; background: none;
 .icon-btn.on { color: var(--accent); }
 
 /* ================================================================ área principal e barra de cima */
-.content { flex: 1; min-width: 0; display: flex; flex-direction: column; position: relative; overflow: hidden; border-radius: 24px 0 0 0; }
+.content { flex: 1; min-width: 0; display: flex; flex-direction: column; position: relative; overflow: hidden; border-radius: 24px 0 0 0; isolation: isolate;
+  --top-fade: linear-gradient(180deg, color-mix(in srgb, var(--accent) var(--top-shade), #000) 0%, color-mix(in srgb, var(--accent) 42%, transparent) 45%, transparent 100%); }
+/* o navegador não pinta o fundo da área que rola por baixo da barra de rolagem: esta faixa fina faz isso
+   e acompanha a rolagem (--scroll vem de events.js) */
+.content::after { content: ""; position: absolute; z-index: -1; right: 0; top: var(--bar-h); width: 14px; height: 256px; pointer-events: none;
+  background: var(--top-fade); transform: translateY(calc(var(--scroll, 0px) * -1)); }
 
 /* A barra de cima fica numa faixa própria, fora da área que rola: o Windows não deixa arrastar a janela
    por cima de uma área com rolagem. A faixa tem a mesma cor do topo da tela, então parece uma coisa só. */
@@ -263,11 +268,12 @@ body.side-mini .account { flex: none; padding: 4px; border: 0; background: none;
 #view > * { position: relative; z-index: 1; animation: enter .3s var(--ease); }
 @keyframes enter { from { opacity: 0; transform: translateY(6px); } }
 /* a cor do modo continua a faixa da barra de cima e se dissolve; o pontilhado some antes dos vídeos */
-#view::before, #view::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 256px; pointer-events: none; }
-#view::before { background: linear-gradient(180deg, color-mix(in srgb, var(--accent) var(--top-shade), #000) 0%, color-mix(in srgb, var(--accent) 42%, transparent) 45%, transparent 100%); }
-#view::after { background: radial-gradient(circle, rgba(255, 255, 255, .17) 1px, transparent 1.5px) 0 0 / 13px 13px; -webkit-mask-image: linear-gradient(180deg, #000, transparent 50%); }
+/* A cor fica no fundo da própria área que rola (e não num elemento por cima): assim ela também passa por
+   baixo da barra de rolagem, que fica transparente, sem uma faixa escura do lado direito. */
+#view { background: var(--top-fade) 0 0 / 100% 256px no-repeat local; }
+#view::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 256px; pointer-events: none; background: radial-gradient(circle, rgba(255, 255, 255, .17) 1px, transparent 1.5px) 0 0 / 13px 13px; -webkit-mask-image: linear-gradient(180deg, #000, transparent 50%); }
 @media (prefers-color-scheme: light) {
-  #view::before { background: linear-gradient(180deg, color-mix(in srgb, var(--accent) var(--top-shade), #000) 0%, color-mix(in srgb, var(--accent) 90%, #000) 20%, color-mix(in srgb, var(--accent) 42%, transparent) 59%, transparent 100%); }
+  .content { --top-fade: linear-gradient(180deg, color-mix(in srgb, var(--accent) var(--top-shade), #000) 0%, color-mix(in srgb, var(--accent) 90%, #000) 20%, color-mix(in srgb, var(--accent) 42%, transparent) 59%, transparent 100%); }
   #view::after { background-image: radial-gradient(circle, rgba(255, 255, 255, .3) 1px, transparent 1.5px); }
 }
 

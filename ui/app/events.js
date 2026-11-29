@@ -141,7 +141,10 @@ $("#themeBtn").onclick = () => {
 };
 $("#back").onclick = () => Tabs.back();
 $("#fwd").onclick = () => Tabs.forward();
-view.addEventListener("scroll", () => content.classList.toggle("scrolled", view.scrollTop > 30), { passive: true });
+view.addEventListener("scroll", () => {
+  content.classList.toggle("scrolled", view.scrollTop > 30);
+  if (view.scrollTop < 400) content.style.setProperty("--scroll", view.scrollTop + "px");   // faixa atrás da barra de rolagem
+}, { passive: true });
 
 $("#search").addEventListener("submit", (e) => {
   e.preventDefault();
