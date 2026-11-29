@@ -1,30 +1,38 @@
 // Gera build/icon.ico e build/icon.png (ícone do Alterna.ai) sem dependências: node build/make-icon.js
-// Desenho em coordenadas 24x24: quadrado arredondado branco + dois "plays" (alternar entre modos).
+// Desenho (coordenadas 1024x1024, igual a ui/logo.svg): quadrado aqua e um "A" de duas pernas,
+// uma branca e outra translúcida — os dois modos que se alternam.
 const fs = require("fs");
 const path = require("path");
 const zlib = require("zlib");
 
-const BG = [255, 255, 255], BACK = [150, 150, 156], FRONT = [17, 17, 17];
+const BG = [18, 196, 201], WHITE = [255, 255, 255], SOFT = [137, 226, 228];
 
-function squircle(x, y) {             // superelipse: cantos suaves estilo ícone de app
-  const nx = Math.abs(x - 12) / 11.5, ny = Math.abs(y - 12) / 11.5;
-  return nx ** 5 + ny ** 5 <= 1;
+function square(x, y) {               // 960x960 a partir de (32,32), cantos de raio 224
+  const dx = Math.max(Math.abs(x - 512) - 256, 0), dy = Math.max(Math.abs(y - 512) - 256, 0);
+  return dx * dx + dy * dy <= 224 * 224;
 }
-function tri(x, y, x0, x1) {          // play apontando para a direita, de x0 até x1, centrado em y=12
-  if (x < x0 || x > x1) return false;
-  return Math.abs(y - 12) <= 5.6 * (x1 - x) / (x1 - x0);
+function leg(x, y, x0, y0, x1, y1) {  // traço de 112 com pontas redondas
+  const vx = x1 - x0, vy = y1 - y0;
+  const k = Math.max(0, Math.min(1, ((x - x0) * vx + (y - y0) * vy) / (vx * vx + vy * vy)));
+  return Math.hypot(x - x0 - k * vx, y - y0 - k * vy) <= 56;
 }
 
-function render(n) {
+function render(n, bare = false) {   // bare: só o "A" aqua, sem fundo (para o README)
   const ss = 4, raw = Buffer.alloc(n * (n * 4 + 1));
   for (let py = 0; py < n; py++) {
     raw[py * (n * 4 + 1)] = 0;
     for (let px = 0; px < n; px++) {
       const acc = [0, 0, 0, 0];
       for (let sy = 0; sy < ss; sy++) for (let sx = 0; sx < ss; sx++) {
-        const x = (px + (sx + 0.5) / ss) * 24 / n, y = (py + (sy + 0.5) / ss) * 24 / n;
-        if (!squircle(x, y)) continue;
-        const c = tri(x, y, 10.2, 18.6) ? FRONT : tri(x, y, 6, 14.4) ? BACK : BG;
+        const side = bare ? 572 : 1024, off = (1024 - side) / 2;
+        const x = off + (px + (sx + 0.5) / ss) * side / n, y = off + (py + (sy + 0.5) / ss) * side / n;
+        if (bare) {
+          const a = leg(x, y, 300, 742, 512, 282) ? 1 : leg(x, y, 724, 742, 512, 282) ? 0.45 : 0;
+          if (a) { acc[0] += BG[0] * a; acc[1] += BG[1] * a; acc[2] += BG[2] * a; acc[3] += 255 * a; }
+          continue;
+        }
+        if (!square(x, y)) continue;
+        const c = leg(x, y, 300, 742, 512, 282) ? WHITE : leg(x, y, 724, 742, 512, 282) ? SOFT : BG;
         acc[0] += c[0]; acc[1] += c[1]; acc[2] += c[2]; acc[3] += 255;
       }
       const k = ss * ss, o = py * (n * 4 + 1) + 1 + px * 4, a = acc[3] / k;
@@ -50,4 +58,5 @@ const dirs = sizes.map((s, i) => {
 });
 fs.writeFileSync(path.join(__dirname, "icon.ico"), Buffer.concat([head, ...dirs, ...pngs]));
 fs.writeFileSync(path.join(__dirname, "icon.png"), pngs.at(-1));
+fs.writeFileSync(path.join(__dirname, "..", "docs", "icon.png"), render(256, true));
 console.log("ok");
