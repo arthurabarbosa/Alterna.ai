@@ -2,9 +2,9 @@
 
 <h1 align="center">Alterna.ai</h1>
 
-<p align="center">A distraction-free desktop YouTube client with no Shorts and two modes: <b>Study</b> and <b>Standard</b>.</p>
+<p align="center">A distraction-free desktop YouTube client with no Shorts and two modes: <b>Focus</b> and <b>Standard</b>.</p>
 
-<p align="center"><img src="docs/screenshots/inscricoes.png" alt="Subscriptions screen in Study mode"></p>
+<p align="center"><img src="docs/screenshots/inscricoes.png" alt="Subscriptions screen in Focus mode"></p>
 
 ## Important note
 
@@ -24,10 +24,12 @@ YouTube is great for learning programming, but the home page mixes everything to
 
 - **No Shorts** anywhere: subscriptions, search, recommendations and player.
 - **Two modes** (switch at the top of each screen, or the `M` key):
-  - **Study**: programming and tech only. A score-based classifier reads video titles (programming terms add points; gaming, sports and hardware review terms subtract).
+  - **Focus**: whatever you study, from programming to nursing or exam prep.
   - **Standard**: everything else.
-  - Each channel is assigned to a mode automatically, and you can adjust it.
-- **For you**: topic blocks based on what you actually watch ("Because you like chess", "Because you watch …"), followed by a varied mix from your history, account and chosen topics.
+  - Each channel can be pinned to a mode; otherwise each video is decided on its own.
+- **Your profile**: the app looks at your history and suggests what you study and what you enjoy in your free time (or you type it in). You review it before it takes effect and can change it any time. You can also list words you never want to see, and fix any video with one click.
+- **Recommendations by meaning, on your computer**: a small language model ships with the app and compares video titles with your topics. Nothing is sent to a server. It still gets confused by short or misspelled titles, which is what the one-click fix is for.
+- **For you**: a block per topic ("Chess", "Football", "More from …"), followed by a varied mix from your history, account and topics.
 - **YouTube account login**: brings in your subscriptions and history, and what you watch counts toward your history (and trains the algorithm).
 - **Cinema-style player**: the video fills the whole window, with no comments or suggestions around it.
 - **Ad blocker** in the player (can be turned off).
@@ -37,23 +39,24 @@ YouTube is great for learning programming, but the home page mixes everything to
 - **YouTube Music** built in, with a mini player in the sidebar that you can close when you're done.
 - **Open browser links in the app** (see below).
 - **Portuguese and English** interface.
-- **Immersive look**: the color of the current mode flows down from the top of the screen (aqua for Study, orange for Standard by default). Light and dark themes, customizable color per mode, smooth scrolling.
+- **Immersive look**: the color of the current mode flows down from the top of the screen (aqua for Focus, orange for Standard by default). Light and dark themes, customizable color per mode, smooth scrolling.
+- **Resizable sidebar**: drag its edge; make it narrow enough and it shows only icons.
 
-| For you (Study) | Standard mode |
+| For you (Focus) | Standard mode |
 |---|---|
-| ![For you screen in Study mode](docs/screenshots/para-voce.png) | ![For you screen in Standard mode](docs/screenshots/modo-standard.png) |
+| ![For you screen in Focus mode](docs/screenshots/para-voce.png) | ![For you screen in Standard mode](docs/screenshots/modo-standard.png) |
 
-| Playlist | Player |
+| My profile | Playlist |
 |---|---|
-| ![Playlist with watched time and progress](docs/screenshots/playlist.png) | ![Cinema-style video player](docs/screenshots/player.png) |
+| ![Profile screen with what you study and what you enjoy](docs/screenshots/perfil.png) | ![Playlist with watched time and progress](docs/screenshots/playlist.png) |
 
-**Light theme**
-
-![Subscriptions in light theme](docs/screenshots/tema-claro.png)
+| Player | Light theme |
+|---|---|
+| ![Cinema-style video player](docs/screenshots/player.png) | ![Subscriptions in light theme](docs/screenshots/tema-claro.png) |
 
 ## Getting started
 
-Requires [Node.js](https://nodejs.org) 20 or newer. So far the app has only been tested on Windows.
+Requires [Node.js](https://nodejs.org) 20 or newer. `npm install` also downloads the recommendation model (about 135 MB). So far the app has only been tested on Windows.
 
 ```bash
 npm install
@@ -75,14 +78,20 @@ You can also drag a YouTube link onto the window or paste it with `Ctrl+V`.
 
 ## How it works
 
-- **Electron**, with plain HTML, CSS and JavaScript for the interface (no framework).
-- `main/yt.js`: client for YouTube's internal API (InnerTube), the same approach used by projects like FreeTube and NewPipe. No API key needed.
-- `main/engine.js`: per-mode feeds, recommendations, account sync, Google Takeout import.
-- `main/classify.js`: the "is this study material?" classifier.
-- `main/topics.js`: the interests behind the "For you" blocks.
-- `main/links.js`: turns YouTube links into app screens.
-- `main/player-preload.js`: turns the YouTube page into a cinema-style player and blocks ads.
-- `ui/`: the interface.
+**Electron**, with plain HTML, CSS and JavaScript (no framework). Every file starts with a short comment saying what it does.
+
+**Main process (`main/`)**
+- `main.js`: creates the window, stores data and answers the interface (the `api` object).
+- `yt.js`: client for YouTube's internal API (InnerTube), the same approach used by FreeTube and NewPipe. No API key needed.
+- `engine.js`: channels, per-mode feeds, filters and your profile. `discover.js` builds "For you"; `account.js` syncs your YouTube account and imports Google Takeout.
+- `profile.js`, `catalog.js`, `embedder.js`: the profile. A small model ([paraphrase-multilingual-MiniLM-L12-v2](https://huggingface.co/sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2), Apache-2.0) turns titles into vectors so videos can be compared by meaning. It runs on your computer, in a separate process, and is downloaded by `npm install` into `models/`.
+- `classify.js`, `topics.js`: the old keyword classifier, used until you set up a profile.
+- `login.js`, `adblock.js`, `player-preload.js`: sign-in, ad blocking and the cinema-style player.
+- `links.js`: turns YouTube links into app screens. `shots.js`: screenshot test mode.
+
+**Interface (`ui/`)**
+- `app/`: state and helpers, video cards, screens, theme, sidebar and routes, events, profile screen, startup.
+- `tabs.js`, `player.js`, `music.js`, `i18n.js` (Portuguese/English), `style.css`.
 
 All data stays on your computer (`%APPDATA%\Alterna.ai`). Data from older versions (`%APPDATA%\Foco`) is moved there automatically on first launch.
 
