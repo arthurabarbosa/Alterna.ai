@@ -535,7 +535,7 @@ body.fullscreen #player .p-tabs { display: none; }
     --sel: color-mix(in srgb, var(--accent) 17%, transparent); --hover: rgba(0, 60, 70, .05); }
 }
 .app, body.blurred .app { gap: 0; padding: 0;
-  background: radial-gradient(60% 55% at 60% 115%, color-mix(in srgb, var(--accent) var(--glow), transparent), transparent 70%), radial-gradient(circle, var(--dots) 1px, transparent 1.5px) 0 0 / 15px 15px, var(--bg); }
+  background: radial-gradient(60% 55% at 60% 115%, color-mix(in srgb, var(--accent) var(--glow), transparent), transparent 70%), var(--bg); }
 .sidebar, body.blurred .sidebar { width: 212px; background: none; border: 0; border-radius: 0; box-shadow: none; }
 .brand { height: 64px; padding: 0 16px 0 22px; font-size: 16px; }
 .brand .logo { stroke: var(--accent); }
@@ -547,11 +547,14 @@ body.fullscreen #player .p-tabs { display: none; }
 
 #view { position: relative; padding-top: 70px; }
 #view::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 310px; pointer-events: none; animation: none;
-  background: radial-gradient(circle, rgba(255, 255, 255, .17) 1px, transparent 1.5px) 0 0 / 13px 13px,
-    linear-gradient(180deg, color-mix(in srgb, var(--accent) 72%, #000) 0%, color-mix(in srgb, var(--accent) 42%, transparent) 55%, transparent 100%); }
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 72%, #000) 0%, color-mix(in srgb, var(--accent) 42%, transparent) 55%, transparent 100%); }
+/* pontilhado só no topo, sumindo antes dos vídeos */
+#view::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 310px; pointer-events: none;
+  background: radial-gradient(circle, rgba(255, 255, 255, .17) 1px, transparent 1.5px) 0 0 / 13px 13px;
+  -webkit-mask-image: linear-gradient(180deg, #000, transparent 60%); }
 @media (prefers-color-scheme: light) {
-  #view::before { background: radial-gradient(circle, rgba(255, 255, 255, .3) 1px, transparent 1.5px) 0 0 / 13px 13px,
-    linear-gradient(180deg, color-mix(in srgb, var(--accent) 74%, #000) 0%, color-mix(in srgb, var(--accent) 90%, #000) 34%, color-mix(in srgb, var(--accent) 42%, transparent) 66%, transparent 100%); }
+  #view::before { background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 74%, #000) 0%, color-mix(in srgb, var(--accent) 90%, #000) 34%, color-mix(in srgb, var(--accent) 42%, transparent) 66%, transparent 100%); }
+  #view::after { background-image: radial-gradient(circle, rgba(255, 255, 255, .3) 1px, transparent 1.5px); }
 }
 #view > * { position: relative; z-index: 1; }
 
