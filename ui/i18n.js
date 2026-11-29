@@ -23,6 +23,7 @@ const EN = {
   // datas
   "Hoje": "Today", "Ontem": "Yesterday", "Esta semana": "This week", "Este mês": "This month", "Mais antigos": "Older",
   // telas
+  "Modo de estudo": "Study mode", "Modo standard": "Standard mode", "O que vamos aprender hoje?": "What are we learning today?", "O que vamos ver hoje?": "What are we watching today?",
   "Bem-vindo ao Alterna.ai": "Welcome to Alterna.ai", "Atualizando {n} canais": "Updating {n} channels", "Modo {m} · {n} vídeos": "{m} mode · {n} videos",
   "Atualizar": "Refresh", "Carregando seus canais…": "Loading your channels…", "Tudo em dia": "All caught up", "Só um instante.": "Just a moment.",
   "Nenhum vídeo novo nos canais de <b>{m}</b>. Ajuste quais canais aparecem aqui em Canais.": "No new videos from your <b>{m}</b> channels. Choose which channels show up here in Channels.",
@@ -123,7 +124,7 @@ const EN = {
   "Canal não encontrado": "Channel not found", "Nenhum cookie do YouTube/Google encontrado no arquivo": "No YouTube/Google cookie found in the file",
   "Os cookies foram importados, mas o YouTube não reconheceu o login (exporte de novo com o YouTube aberto e logado)": "Cookies were imported, but YouTube didn't accept the login (export again while signed in)",
   // música
-  "Faixa anterior": "Previous track", "Tocar ou pausar": "Play or pause", "Próxima faixa": "Next track",
+  "Faixa anterior": "Previous track", "Tocar ou pausar": "Play or pause", "Próxima faixa": "Next track", "Fechar música": "Close music",
 };
 
 function tr(s, vars) {

@@ -5,7 +5,7 @@ const path = require("path");
 const DEFAULT_SETTINGS = {
   lang: "pt",
   theme: "system",
-  colors: { study: "#0a84ff", daily: "#ff9f0a" },
+  colors: { study: "#12c4c9", daily: "#ff9f0a" },
   originalTitles: true,
   hideWatched: true,
   minSeconds: 61,
@@ -35,6 +35,10 @@ class Store {
     // tópicos ambíguos dos padrões antigos ("rust" também é jogo)
     const st = this.data.settings.topics.study;
     if (Array.isArray(st)) this.data.settings.topics.study = st.map((t) => (t.trim().toLowerCase() === "rust" ? "rust programming" : t));
+    if (!this.data.themeV2) {   // visual novo: o azul padrão antigo do Study vira aqua (uma vez só)
+      if (this.data.settings.colors.study === "#0a84ff") this.data.settings.colors.study = "#12c4c9";
+      this.data.themeV2 = true;
+    }
     this.dirty = new Set();
     this.timer = setInterval(() => this.flush(), 1500);
   }

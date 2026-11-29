@@ -38,7 +38,7 @@
   --sel: rgba(255, 255, 255, .085);
   --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 12px 26px -14px rgba(0, 0, 0, .8);
   --pop: rgba(30, 30, 35, .8);
-  --study: #0a84ff;
+  --study: #12c4c9;
   --daily: #ff9f0a;
   --on-study: #fff;
   --on-daily: #fff;
@@ -509,6 +509,11 @@ body.fullscreen #player .p-tabs { display: none; }
 .content.music-on .tb-title { opacity: 1; transform: none; }
 .mini-music { display: grid; grid-template-columns: 36px 1fr; gap: 4px 9px; align-items: center; margin: 0 10px; padding: 8px; border-radius: 12px; border: 1px solid var(--tile-edge); background: var(--tile); }
 .mini-music[hidden] { display: none; }
+.mini-music { position: relative; }
+.mm-close { position: absolute; top: 4px; right: 4px; width: 20px; height: 20px; border: 0; border-radius: 6px; background: none; color: var(--label3); display: grid; place-items: center; }
+.mm-close:hover { background: var(--hover); color: var(--label); }
+.mm-close svg { width: 12px; height: 12px; }
+.mm-text { padding-right: 16px; }
 .mini-music img { width: 36px; height: 36px; border-radius: 7px; object-fit: cover; background: var(--fill); }
 .mm-text { min-width: 0; }
 .mm-text b, .mm-text small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -520,3 +525,67 @@ body.fullscreen #player .p-tabs { display: none; }
 .mm-ctrl svg { width: 15px; height: 15px; }
 .mini-music .i-pause, .mini-music.playing .i-play { display: none; }
 .mini-music.playing .i-pause { display: block; }
+
+/* ================================================================ tema Imersivo
+   A cor do modo desce do topo e se dissolve no fundo; menu largo e liso; abas sublinhadas. */
+:root { --bg: #081315; --panel: #081315; --raised: #0d1d20; --solid: #081315; --dots: rgba(255, 255, 255, .06); --pop: rgba(16, 34, 37, .92); --glow: 34%;
+  --sel: color-mix(in srgb, var(--accent) 20%, transparent); --hover: rgba(255, 255, 255, .06); }
+@media (prefers-color-scheme: light) {
+  :root { --bg: #fbfefe; --panel: #fbfefe; --raised: #f1f8f8; --solid: #fbfefe; --dots: rgba(10, 100, 115, .09); --pop: rgba(255, 255, 255, .92); --glow: 26%;
+    --sel: color-mix(in srgb, var(--accent) 17%, transparent); --hover: rgba(0, 60, 70, .05); }
+}
+.app, body.blurred .app { gap: 0; padding: 0;
+  background: radial-gradient(60% 55% at 60% 115%, color-mix(in srgb, var(--accent) var(--glow), transparent), transparent 70%), radial-gradient(circle, var(--dots) 1px, transparent 1.5px) 0 0 / 15px 15px, var(--bg); }
+.sidebar, body.blurred .sidebar { width: 212px; background: none; border: 0; border-radius: 0; box-shadow: none; }
+.brand { height: 64px; padding: 0 16px 0 22px; font-size: 16px; }
+.brand .logo { stroke: var(--accent); }
+.side-scroll > a, .side-ch { border-radius: 99px; padding: 0 12px; }
+.side-scroll > a { color: var(--label2); font-weight: 600; height: 34px; }
+.side-scroll > a.on, .side-ch.on { background: var(--sel); color: var(--label); }
+.side-scroll > a.on svg { color: var(--accent); }
+.content { background: none; border: 0; border-radius: 24px 0 0 0; box-shadow: none; }
+
+#view { position: relative; padding-top: 70px; }
+#view::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 310px; pointer-events: none; animation: none;
+  background: radial-gradient(circle, rgba(255, 255, 255, .17) 1px, transparent 1.5px) 0 0 / 13px 13px,
+    linear-gradient(180deg, color-mix(in srgb, var(--accent) 72%, #000) 0%, color-mix(in srgb, var(--accent) 42%, transparent) 55%, transparent 100%); }
+@media (prefers-color-scheme: light) {
+  #view::before { background: radial-gradient(circle, rgba(255, 255, 255, .3) 1px, transparent 1.5px) 0 0 / 13px 13px,
+    linear-gradient(180deg, color-mix(in srgb, var(--accent) 74%, #000) 0%, color-mix(in srgb, var(--accent) 90%, #000) 34%, color-mix(in srgb, var(--accent) 42%, transparent) 66%, transparent 100%); }
+}
+#view > * { position: relative; z-index: 1; }
+
+.hero { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; flex-wrap: wrap; color: #fff; padding: 18px 2px 26px; }
+.hero small { display: block; font-size: 12px; font-weight: 550; opacity: .85; margin-bottom: 2px; }
+.hero h1 { margin: 0; font-size: 32px; line-height: 1.15; font-weight: 750; letter-spacing: -.03em; text-shadow: 0 1px 12px rgba(0, 0, 0, .18); }
+.hero p { margin: 4px 0 0; font-size: 13px; color: rgba(255, 255, 255, .88); text-shadow: 0 1px 6px rgba(0, 0, 0, .25); }
+.form .hero { padding-left: 4px; padding-right: 4px; }
+.hero-sw { display: inline-flex; gap: 2px; padding: 4px; border-radius: 99px; background: rgba(255, 255, 255, .2); flex: none; }
+.hero-sw button { border: 0; background: none; color: #fff; font-weight: 650; padding: 6px 18px; border-radius: 99px; transition: background .2s, color .2s; }
+.hero-sw button.on { background: #fff; color: color-mix(in srgb, var(--accent) 55%, #000); }
+.chhead { color: #fff; padding-top: 14px; }
+.chhead p { color: rgba(255, 255, 255, .85); }
+.chhead .ch-tabs { background: rgba(255, 255, 255, .2); box-shadow: none; }
+.chhead .ch-tabs a { color: #fff; }
+.chhead .ch-tabs a.on { background: #fff; border-color: transparent; color: color-mix(in srgb, var(--accent) 55%, #000); box-shadow: none; }
+
+/* barra de cima: transparente e branca sobre a cor; ao rolar, volta ao normal */
+.toolbar { height: 54px; background: transparent; backdrop-filter: none; }
+.content.scrolled .toolbar, .content.music-on .toolbar { background: color-mix(in srgb, var(--panel) 86%, transparent); backdrop-filter: blur(22px) saturate(1.6); }
+.content:not(.scrolled):not(.music-on) .toolbar { color: #fff;
+  --label: #fff; --label2: rgba(255, 255, 255, .86); --label3: rgba(255, 255, 255, .7); --sep: rgba(255, 255, 255, .25); --hover: rgba(255, 255, 255, .14); --fill: rgba(255, 255, 255, .22); --fill2: rgba(255, 255, 255, .14);
+  --tile: rgba(255, 255, 255, .2); --tile-edge: transparent; --tile-shadow: none; }
+.content:not(.scrolled):not(.music-on) .toolbar .btn.primary { background: #fff; color: color-mix(in srgb, var(--accent) 55%, #000); }
+.content:not(.scrolled):not(.music-on) .toolbar .seg button.on { color: #fff; }
+.search { border-radius: 99px; }
+.tb-title, body.has-tabs .tb-title { display: none; }
+.tabs, body.has-tabs .tabs { display: flex; flex: 0 1 auto; gap: 2px; }
+.toolbar .tab { flex: 0 1 190px; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; box-shadow: none; height: 36px; padding: 0 4px 0 8px; color: var(--label2); }
+.toolbar .tab:hover { color: var(--label); }
+.toolbar .tab.on { color: var(--label); border-bottom-color: currentColor; }
+.content.scrolled .toolbar .tab.on, .content.music-on .toolbar .tab.on { border-bottom-color: var(--accent); }
+.toolbar .tab > svg { color: currentColor; }
+@media (max-width: 1000px) { .sidebar { width: 188px; } .hero h1 { font-size: 26px; } }
+
+body { --sel: color-mix(in srgb, var(--accent) 18%, transparent); }
+.form .hero + div > div > .group-h:first-child, .form .hero + div > .group-h:first-child { color: rgba(255, 255, 255, .92); }

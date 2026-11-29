@@ -134,10 +134,12 @@ window.Tabs = (() => {
   const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const PLAY = '<svg viewBox="0 0 20 20"><path d="M7 5.5 14.5 10 7 14.5z" class="fill"/></svg>';
   function render() {
-    const html = tabs.length < 2 ? "" : tabs.map((t, i) =>
+    const html = tabs.map((t, i) =>
       `<div class="tab ${i === active ? "on" : ""}" data-tab="${i}" title="${esc(t.title)}">${isWatch(t.hash) ? PLAY : ""}<span>${esc(t.title || tr("Nova aba"))}</span><button class="tab-x" data-tabx="${i}" aria-label="${tr("Fechar aba")}">×</button></div>`).join("");
     document.body.classList.toggle("has-tabs", tabs.length > 1);
-    for (const id of ["tabs", "pTabs"]) { const box = document.getElementById(id); if (box) box.innerHTML = html; }
+    const bar = document.getElementById("tabs"), over = document.getElementById("pTabs");
+    if (bar) bar.innerHTML = html;
+    if (over) over.innerHTML = tabs.length < 2 ? "" : html;
   }
 
   // ------------------------------------------------------------ mouse e teclado

@@ -134,11 +134,17 @@ function grouped(items) {
   return out;
 }
 
+/** seletor Study / Standard, no topo de cada tela */
+const modeSwitch = () => `<div class="hero-sw no-drag" role="tablist">${["study", "daily"].map((m) => `<button data-setmode="${m}" class="${MODE === m ? "on" : ""}" title="${MODE_NAME[m]}  (M)">${MODE_NAME[m]}</button>`).join("")}</div>`;
+
 function page(title, subtitle, actions = "", body = "", narrow = false) {
   $("#tbTitle").textContent = title.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&quot;/g, '"');
   Tabs.setTitle($("#tbTitle").textContent);
   $("#tbActions").innerHTML = actions;
-  return `<div class="${narrow ? "form" : ""}"><div class="large-title"><div><h1>${title}</h1>${subtitle ? `<p>${subtitle}</p>` : ""}</div></div>${body}</div>`;
+  const home = ["feed", "discover"].includes(parse().name);   // nas telas iniciais, uma pergunta no lugar do nome
+  const kicker = home ? `<small>${title} · ${MODE === "study" ? tr("Modo de estudo") : tr("Modo standard")}</small>` : "";
+  const heading = home ? (MODE === "study" ? tr("O que vamos aprender hoje?") : tr("O que vamos ver hoje?")) : title;
+  return `<div class="${narrow ? "form" : ""}"><div class="hero"><div>${kicker}<h1>${heading}</h1>${subtitle ? `<p>${subtitle}</p>` : ""}</div>${modeSwitch()}</div>${body}</div>`;
 }
 const emptyState = (icon, title, text, buttons = "") => `<div class="empty"><div class="ic">${icon}</div><h2>${title}</h2><p>${text}</p>${buttons ? `<div class="row">${buttons}</div>` : ""}</div>`;
 
@@ -153,7 +159,7 @@ views.feed = () => {
   swr(key, "feed", { mode: MODE }, (d) => {
     if (!d.channels) return (view.innerHTML = page(tr("Bem-vindo ao Alterna.ai"), "", "", onboarding()));
     const busy = d.refreshing ? `<span class="status"><span class="spin"></span>${tr("Atualizando {n} canais", { n: d.refreshing })}</span>` : "";
-    view.innerHTML = page(tr("Inscrições"), tr("Modo {m} · {n} vídeos", { m: MODE_NAME[MODE], n: d.items.length }),
+    view.innerHTML = page(tr("Inscrições"), tr("{n} vídeos", { n: d.items.length }),
       `${busy}<button class="icon-btn" data-act="refresh-feed" title="${tr("Atualizar")}">${IC.refresh}</button>`,
       d.items.length ? `<div class="grid">${grouped(d.items)}</div>` :
         emptyState(IC.tray, d.refreshing ? tr("Carregando seus canais…") : tr("Tudo em dia"), d.refreshing ? tr("Só um instante.") :
@@ -417,7 +423,7 @@ const onboarding = () => `<div class="empty"><div class="ic">${IC.yt}</div><h2>$
   <div class="row"><button class="btn primary" data-act="login">${tr("Entrar com YouTube")}</button><a class="btn" href="#/channels">${tr("Adicionar canais manualmente")}</a></div></div>`;
 
 // ------------------------------------------------------------------ cores e tema
-const PALETTE = [["#0a84ff", "Azul"], ["#5e5ce6", "Índigo"], ["#bf5af2", "Roxo"], ["#ff375f", "Rosa"], ["#ff453a", "Vermelho"],
+const PALETTE = [["#12c4c9", "Aqua"], ["#0a84ff", "Azul"], ["#5e5ce6", "Índigo"], ["#bf5af2", "Roxo"], ["#ff375f", "Rosa"], ["#ff453a", "Vermelho"],
   ["#ff9f0a", "Laranja"], ["#ffd60a", "Amarelo"], ["#30d158", "Verde"], ["#63e6e2", "Menta"], ["#64d2ff", "Ciano"], ["#8e8e93", "Grafite"]];
 function onColor(hex) {   // texto preto em cores claras (ex.: amarelo), branco no resto
   const n = parseInt(hex.slice(1), 16), [r, g, b] = [n >> 16, (n >> 8) & 255, n & 255].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
@@ -452,7 +458,7 @@ async function setColor(mode, color) {
   const dot = document.querySelector(`.mode-dot[data-m="${mode}"]`); if (dot) dot.style.setProperty("--c", color);
 }
 function colorRow(mode) {
-  const cur = (SETTINGS.colors || {})[mode] || (mode === "study" ? "#0a84ff" : "#ff9f0a");
+  const cur = (SETTINGS.colors || {})[mode] || (mode === "study" ? "#12c4c9" : "#ff9f0a");
   const custom = !PALETTE.some(([h]) => h === cur);
   return `<div class="frow"><span class="lbl"><span class="mode-dot" data-m="${mode}" style="--c:${cur}"></span>${MODE_NAME[mode]}</span>
     <div class="swatches" data-mode-color="${mode}">${PALETTE.map(([h, n]) => `<button class="sw ${h === cur ? "on" : ""}" data-act="color" data-m="${mode}" data-c="${h}" style="--c:${h}" title="${tr(n)}"></button>`).join("")}
@@ -558,8 +564,8 @@ document.addEventListener("click", async (e) => {
   const t = e.target;
   const win = t.closest("[data-win]");
   if (win) return call("win", { action: win.dataset.win });
-  const modeBtn = t.closest(".seg-mode [data-mode]");
-  if (modeBtn) return setMode(modeBtn.dataset.mode);
+  const modeBtn = t.closest("[data-setmode]");
+  if (modeBtn) return setMode(modeBtn.dataset.setmode);
   if (t.closest("[data-ext]")) { e.preventDefault(); return call("open", { url: t.closest("[data-ext]").href }); }
   if (t.closest("[data-seek]")) {
     e.preventDefault();

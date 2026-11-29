@@ -13,12 +13,6 @@
   <aside class="sidebar">
     <div class="brand drag"><svg class="logo" viewBox="244 226 536 572" aria-hidden="true"><path d="M300 742 L512 282"/><path class="logo-soft" d="M724 742 L512 282"/></svg><span>Alterna<em>.ai</em></span><span class="flex"></span><button class="lang-btn no-drag" id="langBtn" data-i18n-title="Idioma">PT</button></div>
 
-    <div class="seg-mode no-drag" role="tablist" data-i18n-title="Modo">
-      <span class="seg-thumb"></span>
-      <button data-mode="study" role="tab" title="Study  (M)"><svg viewBox="0 0 20 20"><path d="M6.5 6 2.5 10l4 4M13.5 6l4 4-4 4"/></svg>Study</button>
-      <button data-mode="daily" role="tab" title="Standard  (M)"><svg viewBox="0 0 20 20"><path d="M6 9.5h3M7.5 8v3M12.8 10h.01M14.6 8.6h.01M14.4 5H5.6a3.3 3.3 0 0 0-3.3 3l-.5 5a2.3 2.3 0 0 0 4.1 1.5l1-1.4h6.2l1 1.4a2.3 2.3 0 0 0 4.1-1.5l-.5-5a3.3 3.3 0 0 0-3.3-3Z"/></svg>Standard</button>
-    </div>
-
     <nav class="side-scroll">
       <div class="side-h" data-i18n="Biblioteca">Biblioteca</div>
       <a href="#/feed" data-route="feed"><svg viewBox="0 0 20 20"><rect x="3" y="4.5" width="14" height="11" rx="2.5"/><path d="m8.6 8 3.4 2-3.4 2z" class="fill"/></svg><span data-i18n="Inscrições">Inscrições</span></a>
@@ -32,6 +26,7 @@
     </nav>
 
     <div class="mini-music" id="miniMusic" hidden>
+      <button class="mm-close" data-music="close" data-i18n-title="Fechar música"><svg viewBox="0 0 20 20"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg></button>
       <img alt="">
       <div class="mm-text"><b></b><small></small></div>
       <div class="mm-ctrl">
@@ -54,8 +49,8 @@
         <button class="icon-btn" id="back" data-i18n-title="Voltar"><svg viewBox="0 0 20 20"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg></button>
         <button class="icon-btn" id="fwd" data-i18n-title="Avançar"><svg viewBox="0 0 20 20"><path d="M7.5 4.5 13 10l-5.5 5.5"/></svg></button>
       </div>
-      <button class="icon-btn tab-add no-drag" id="tabAdd" data-i18n-title="Nova aba (Ctrl+T)"><svg viewBox="0 0 20 20"><path d="M10 5v10M5 10h10"/></svg></button>
       <div class="tabs" id="tabs"></div>
+      <button class="icon-btn tab-add no-drag" id="tabAdd" data-i18n-title="Nova aba (Ctrl+T)"><svg viewBox="0 0 20 20"><path d="M10 5v10M5 10h10"/></svg></button>
       <div class="tb-title" id="tbTitle"></div>
       <span class="flex"></span>
       <div class="tb-actions no-drag" id="tbActions"></div>

@@ -31,13 +31,20 @@ const Music = (() => {
   }
   document.getElementById("miniMusic").addEventListener("click", (e) => {
     const b = e.target.closest("[data-music]");
+    if (b?.dataset.music === "close") return close();
     if (b) cmd(b.dataset.music); else location.hash = "#/music";
   });
+
+  /** fecha de vez: para o som, descarta a página e esconde o mini player */
+  function close() {
+    wv?.remove(); wv = null; ready = false; state = {}; renderMini();
+    if (location.hash.startsWith("#/music")) Tabs.back();
+  }
 
   return {
     open: (url) => ensure(url),
     show(visible) { if (visible) ensure(); document.querySelector(".content").classList.toggle("music-on", visible); },
     pause: () => { if (state.playing) cmd("pause"); },
-    reset() { wv?.remove(); wv = null; ready = false; state = {}; renderMini(); },
+    reset: close,
   };
 })();

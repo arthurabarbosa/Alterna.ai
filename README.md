@@ -23,7 +23,7 @@ YouTube is great for learning programming, but the home page mixes everything to
 ## Features
 
 - **No Shorts** anywhere: subscriptions, search, recommendations and player.
-- **Two modes** (`M` key):
+- **Two modes** (switch at the top of each screen, or the `M` key):
   - **Study**: programming and tech only. A score-based classifier reads video titles (programming terms add points; gaming, sports and hardware review terms subtract).
   - **Standard**: everything else.
   - Each channel is assigned to a mode automatically, and you can adjust it.
@@ -34,10 +34,10 @@ YouTube is great for learning programming, but the home page mixes everything to
 - **Playlists** with total time, watched time, time remaining and "continue where I left off".
 - **Mark as watched** on any video.
 - **Browser-style tabs** (`Ctrl+T`, `Ctrl+W`, `Ctrl+Tab`, middle click, right click). Going back from a video turns it into a tab that resumes where you stopped; move the mouse to the top of the player to switch tabs.
-- **YouTube Music** built in, with a mini player in the sidebar.
+- **YouTube Music** built in, with a mini player in the sidebar that you can close when you're done.
 - **Open browser links in the app** (see below).
 - **Portuguese and English** interface.
-- macOS-inspired look, light/dark theme, customizable color per mode, smooth scrolling.
+- **Immersive look**: the color of the current mode flows down from the top of the screen (aqua for Study, orange for Standard by default). Light and dark themes, customizable color per mode, smooth scrolling.
 
 | For you (Study) | Standard mode |
 |---|---|
