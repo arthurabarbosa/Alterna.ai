@@ -1,10 +1,11 @@
 // Alterna.ai — processo principal do Electron: janela, login do YouTube, dados e API para a interface.
-const { app, BrowserWindow, ipcMain, session, shell, nativeTheme, dialog, screen, Menu } = require("electron");
+const { app, BrowserWindow, ipcMain, session, shell, nativeTheme, dialog, screen, Menu, clipboard } = require("electron");
 const path = require("path");
 const fs = require("fs");
 const { Store } = require("./store");
 const { YT } = require("./yt");
 const { Engine } = require("./engine");
+const { parseLink } = require("./links");
 
 const PARTITION = "persist:foco";
 const ROOT = path.join(__dirname, "..");
@@ -12,6 +13,33 @@ const SHOT = process.argv.includes("--shot");          // modo de teste: tira pr
 // os dados (canais, histórico, login) continuam em %APPDATA%\Foco mesmo com o app renomeado para Alterna.ai
 app.setPath("userData", process.env.FOCO_DATA || path.join(app.getPath("appData"), "Foco"));
 app.setName("Alterna.ai");
+
+// Uma janela só: abrir de novo (ou clicar num link alterna://) entrega o link para a que já está aberta.
+if (!app.requestSingleInstanceLock()) app.exit(0);
+if (app.isPackaged) app.setAsDefaultProtocolClient("alterna");   // links do navegador → app
+const linkArg = (argv) => argv.slice(1).find((a) => /^(alterna:|https?:\/\/)/i.test(a));
+let pendingLink = linkArg(process.argv) || null, uiReady = false;
+app.on("second-instance", (_e, argv) => {
+  if (!win) return;
+  if (win.isMinimized()) win.restore();
+  win.show(); win.focus();
+  const link = linkArg(argv);
+  if (link) deliverLink(link);
+});
+
+/** link → { hash } ou { music } (resolve @canal); null se não for um link do YouTube */
+async function resolveLink(text) {
+  const r = parseLink(text);
+  if (r?.handle) {
+    try { return { hash: `#/channel?id=${await yt.resolveChannel(r.handle)}` }; } catch { return null; }
+  }
+  return r;
+}
+async function deliverLink(link) {
+  if (!uiReady) { pendingLink = link; return; }
+  const r = await resolveLink(link);
+  if (r) send("open-link", r);
+}
 
 // User-Agent de Chrome "puro" (sem o token Electron): o Google aceita o login e o YouTube trata como navegador normal
 const CHROME_UA = `Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${process.versions.chrome} Safari/537.36`;
@@ -32,6 +60,7 @@ if (EARLY.gpu === false) {
 }
 
 let win, store, yt, engine, ses;
+const L = (pt, en) => (store?.settings.lang === "en" ? en : pt);
 
 function send(ch, ...a) { if (win && !win.isDestroyed()) win.webContents.send(ch, ...a); }
 
@@ -57,11 +86,12 @@ function createWindow() {
       spellcheck: false, backgroundThrottling: false,
     },
   });
-  if (st.maximized) win.maximize();
+  if (st.maximized && !SHOT) win.maximize();
   win.loadFile(path.join(ROOT, "ui", "index.html"));
-  win.once("ready-to-show", () => win.show());
+  // em modo de teste a janela fica fora da tela (não atrapalha nem recebe cliques de verdade)
+  win.once("ready-to-show", () => { if (!SHOT || process.env.FOCO_VISIBLE) return win.show(); win.unmaximize(); win.setBounds({ x: -6000, y: 0, width: 1508, height: 852 }); win.showInactive(); });
   const saveBounds = () => {
-    if (win.isDestroyed()) return;
+    if (win.isDestroyed() || SHOT) return;
     store.data.window = { ...(win.isMaximized() ? store.data.window : win.getNormalBounds()), maximized: win.isMaximized() };
     store.mark("data");
   };
@@ -101,7 +131,7 @@ function setupLoginHeaders() {
 function openLogin() {
   return new Promise((resolve) => {
     const w = new BrowserWindow({
-      parent: win, modal: true, width: 480, height: 680, title: "Entrar no YouTube", autoHideMenuBar: true,
+      parent: win, modal: true, width: 480, height: 680, title: L("Entrar no YouTube", "Sign in to YouTube"), autoHideMenuBar: true,
       backgroundColor: "#ffffff",
       webPreferences: { partition: PARTITION, contextIsolation: true, sandbox: true, preload: path.join(__dirname, "login-preload.js") },
     });
@@ -109,8 +139,8 @@ function openLogin() {
     loginContents.add(id);
     w.on("closed", () => loginContents.delete(id));
     w.webContents.setUserAgent(FIREFOX_UA);
-    const url = "https://accounts.google.com/ServiceLogin?service=youtube&uilel=3&passive=true&hl=pt-BR" +
-      "&continue=" + encodeURIComponent("https://www.youtube.com/signin?action_handle_signin=true&app=desktop&hl=pt-BR&next=%2F");
+    const url = "https://accounts.google.com/ServiceLogin?service=youtube&uilel=3&passive=true&hl=" + L("pt-BR", "en") +
+      "&continue=" + encodeURIComponent(`https://www.youtube.com/signin?action_handle_signin=true&app=desktop&hl=${L("pt-BR", "en")}&next=%2F`);
     w.loadURL(url).catch((e) => console.error("login load", e.message));
     if (SHOT) w.webContents.on("did-finish-load", () => w.webContents.executeJavaScript(
       "JSON.stringify({ua:navigator.userAgent,uad:typeof navigator.userAgentData,vendor:navigator.vendor,chrome:typeof window.chrome})").then((r) => console.log("login env", r)));
@@ -130,7 +160,10 @@ function openLogin() {
 // ------------------------------------------------------------------ API (interface → processo principal)
 const api = {
   feed: (a) => engine.feed(a),
-  discover: async (a) => { const d = await engine.discover(a); return { ...d, items: engine.annotate(d.items) }; },
+  discover: async (a) => {
+    const d = await engine.discover(a);
+    return { ...d, items: engine.annotate(d.items), sections: d.sections.map((sec) => ({ ...sec, items: engine.annotate(sec.items) })) };
+  },
   search: async ({ q, mode, filter }) => {
     let items = engine.baseFilter(await engine.searchRaw(q), false);
     if (filter && mode) { const ctx = engine.modeCtx(); items = items.filter((v) => engine.fitsMode(v, mode, ctx)); }
@@ -236,7 +269,7 @@ const api = {
     h.pos = done ? dur : 0;
     if (dur) h.dur = dur;
     store.mark("data");
-    for (const m of Object.values(engine.discoverMem)) if (done) m.data.items = m.data.items.filter((v) => v.id !== id);
+    if (done) engine.forget(id);
     return { done: h.done };
   },
   laterToggle: (v) => {
@@ -247,7 +280,7 @@ const api = {
   },
   hide: ({ id }) => {
     store.data.hidden[id] = Date.now(); store.mark("data");
-    for (const m of Object.values(engine.discoverMem)) m.data.items = m.data.items.filter((v) => v.id !== id);
+    engine.forget(id);
     return { ok: true };
   },
   block: ({ channelId, name, unblock }) => {
@@ -257,20 +290,56 @@ const api = {
   settings: () => store.settings,
   settingsSave: (patch) => {
     Object.assign(store.settings, patch);
-    yt.hl = store.settings.hl || "pt";
+    if (patch.lang) applyLanguage();
     if (patch.theme) nativeTheme.themeSource = patch.theme;
     store.mark("data"); engine.discoverMem = {};
     return store.settings;
   },
   importData: ({ bytes }) => engine.importBlob(Buffer.from(bytes)),
   exportData: async () => {
-    const r = await dialog.showSaveDialog(win, { defaultPath: "foco-backup.json", filters: [{ name: "JSON", extensions: ["json"] }] });
+    const r = await dialog.showSaveDialog(win, { defaultPath: "alterna-backup.json", filters: [{ name: "JSON", extensions: ["json"] }] });
     if (!r.canceled) fs.writeFileSync(r.filePath, JSON.stringify(store.data, null, 1));
     return { ok: !r.canceled };
   },
-  open: ({ url }) => { if (/^https?:\/\//.test(url)) shell.openExternal(url); return { ok: true }; },
+  open: ({ url }) => {
+    if (/^https?:\/\//.test(url)) {
+      // o "#alterna-skip" avisa o script do navegador para não mandar este link de volta ao app
+      if (/^https:\/\/(www\.)?youtube\.com\//.test(url) && !url.includes("#")) url += "#alterna-skip";
+      shell.openExternal(url);
+    }
+    return { ok: true };
+  },
+
+  // ---------------------------------------------------------------- links e retomada
+  position: ({ id }) => {
+    const h = store.data.history[id];
+    if (!h || h.done || !(h.pos > 5) || (h.dur && h.pos > h.dur - 20)) return 0;
+    return h.pos;
+  },
+  parseLink: ({ text }) => resolveLink(text),
+  pendingLink: async () => {
+    uiReady = true;
+    const link = pendingLink; pendingLink = null;
+    return link ? resolveLink(link) : null;
+  },
+  copy: ({ what }) => {
+    const script = fs.readFileSync(path.join(ROOT, "browser", "alterna.user.js"), "utf8");
+    const bookmarklet = "javascript:location.href='alterna://open?url='+encodeURIComponent(location.href)";
+    clipboard.writeText(what === "bookmarklet" ? bookmarklet : script);
+    return { ok: true };
+  },
   account: () => ({ account: store.data.account }),
   login: async () => {
+    // Cookies que sobraram de uma tentativa anterior faziam a janela de login fechar sozinha na hora.
+    const old = await ytCookies();
+    if (old.SAPISID || old["__Secure-3PAPISID"]) {
+      yt.cfg = null;
+      const r = await engine.syncAccount().catch(() => ({ ok: false }));
+      if (r.ok) return r;                                       // a sessão salva ainda vale
+      await ses.clearStorageData({ storages: ["cookies"] });    // não vale: começa um login limpo
+      await setPlayerPrefs();
+      yt.cfg = null;
+    }
     const ok = await openLogin();
     if (!ok) return { ok: false };
     yt.cfg = null;
@@ -330,6 +399,7 @@ const api = {
   relaunch: () => { store.flush(); app.relaunch(); app.exit(0); },
   info: () => ({
     playerPreload: "file:///" + path.join(__dirname, "player-preload.js").replace(/\\/g, "/"),
+    musicPreload: "file:///" + path.join(__dirname, "music-preload.js").replace(/\\/g, "/"),
     partition: PARTITION, ua: CHROME_UA, platform: process.platform, shot: SHOT,
   }),
 };
@@ -363,6 +433,23 @@ function setupAdblock() {
   ses.webRequest.onBeforeRequest({ urls: AD_URLS }, (_d, cb) => cb({ cancel: store.settings.adblock !== false && AB_LAYERS.includes("net") }));
 }
 
+// idioma do YouTube (títulos traduzidos, contagens, player) acompanha o idioma do app
+const hlTag = () => L("pt-BR", "en");
+function setPlayerPrefs() {
+  return ses.cookies.set({ url: "https://www.youtube.com", domain: ".youtube.com", name: "PREF", value: `f6=400&f7=100&hl=${hlTag()}&autoplay=false`,
+    path: "/", secure: true, expirationDate: Date.now() / 1000 + 3.15e7 }).catch(() => {});
+}
+function applyLanguage() {
+  yt.hl = store.settings.lang === "en" ? "en" : "pt";
+  yt.cfg = null;
+  ses.setUserAgent(CHROME_UA, `${hlTag()},${yt.hl};q=0.9,en;q=0.8`);
+  setPlayerPrefs();
+  for (const c of Object.values(store.cache.ch)) c.t = 0;   // mantém os vídeos, mas recarrega no idioma novo
+  store.cache.rel = {}; store.cache.q = {}; store.cache.feeds = {}; store.cache.pl = {};
+  engine.discoverMem = {};
+  store.mark("cache");
+}
+
 ipcMain.handle("api", async (_e, name, arg) => {
   const fn = api[name];
   if (!fn) throw new Error(`rota desconhecida: ${name}`);
@@ -376,13 +463,13 @@ app.whenReady().then(async () => {
   for (const h of Object.values(store.data.history)) if (h.t && h.t < 1e11) h.t *= 1000;   // dados da versão anterior
   nativeTheme.themeSource = store.settings.theme || "system";
   ses = session.fromPartition(PARTITION);
-  ses.setUserAgent(CHROME_UA, "pt-BR,pt;q=0.9,en;q=0.8");
+  ses.setUserAgent(CHROME_UA, `${hlTag()},pt;q=0.9,en;q=0.8`);
   // modo cinema do YouTube + tema escuro na página do player
-  for (const [name, value] of [["wide", "1"], ["PREF", "f6=400&f7=100&hl=pt-BR&autoplay=false"]])
-    await ses.cookies.set({ url: "https://www.youtube.com", domain: ".youtube.com", name, value, path: "/", secure: true, expirationDate: Date.now() / 1000 + 3.15e7 }).catch(() => {});
+  await ses.cookies.set({ url: "https://www.youtube.com", domain: ".youtube.com", name: "wide", value: "1", path: "/", secure: true, expirationDate: Date.now() / 1000 + 3.15e7 }).catch(() => {});
+  await setPlayerPrefs();
   setupAdblock();
   setupLoginHeaders();
-  yt = new YT({ fetch: (u, o) => ses.fetch(u, o), cookies: ytCookies, ua: CHROME_UA }, store.settings.hl);
+  yt = new YT({ fetch: (u, o) => ses.fetch(u, o), cookies: ytCookies, ua: CHROME_UA }, store.settings.lang === "en" ? "en" : "pt");
   engine = new Engine(store, yt, (ev) => send(ev));
   createWindow();
 
@@ -411,11 +498,19 @@ async function runShots() {
   await new Promise((r) => win.webContents.once("did-finish-load", r));
   for (const [i, r] of routes.entries()) {
     const [hash, wait] = r.split("@");
-    if (hash.startsWith("js:")) await win.webContents.executeJavaScript(hash.slice(3)).catch((e) => console.error(e));
+    if (hash.startsWith("in:")) {   // mouse de verdade: in:left|middle|right|ctrl|move:seletor CSS
+      const [, kind, ...rest] = hash.split(":");
+      const p = await win.webContents.executeJavaScript(`(() => { const r = document.querySelector(${JSON.stringify(rest.join(":"))})?.getBoundingClientRect(); return r ? { x: Math.round(r.x + r.width / 2), y: Math.round(r.y + Math.min(r.height / 2, 40)) } : null; })()`);
+      if (!p) console.log("[ui] sem elemento para", hash);
+      else {
+        const button = kind === "middle" || kind === "right" ? kind : "left", modifiers = kind === "ctrl" ? ["control"] : [];
+        win.webContents.sendInputEvent({ type: "mouseMove", ...p });
+        if (kind !== "move") for (const type of ["mouseDown", "mouseUp"]) win.webContents.sendInputEvent({ type, ...p, button, modifiers, clickCount: 1 });
+      }
+    } else if (hash.startsWith("js:")) await win.webContents.executeJavaScript(hash.slice(3)).catch((e) => console.error(e));
     else await win.webContents.executeJavaScript(`location.hash = ${JSON.stringify(hash)}`);
     await new Promise((res) => setTimeout(res, +(wait || 3500)));
-    const img = await win.webContents.capturePage();
-    fs.writeFileSync(path.join(out, `${i}.png`), img.toPNG());
+    await win.webContents.capturePage().then((img) => fs.writeFileSync(path.join(out, `${i}.png`), img.toPNG())).catch((e) => console.log("[ui] sem print", e.message));
     for (const [j, w] of BrowserWindow.getAllWindows().filter((w) => w !== win).entries())
       fs.writeFileSync(path.join(out, `${i}-w${j}.png`), (await w.webContents.capturePage()).toPNG());
     console.log("shot", i, hash, BrowserWindow.getAllWindows().map((w) => `${w.getTitle()} <${w.webContents.getURL().slice(0, 80)}>`).join(" | "));

@@ -117,9 +117,9 @@ setInterval(() => {
 document.addEventListener("ended", (e) => { if (e.target.tagName === "VIDEO") ipcRenderer.sendToHost("ended", { id: videoId() }); }, true);
 document.addEventListener("play", (e) => { if (e.target.tagName === "VIDEO") ipcRenderer.sendToHost("state", "play"); }, true);
 document.addEventListener("pause", (e) => { if (e.target.tagName === "VIDEO") ipcRenderer.sendToHost("state", "pause"); }, true);
-document.addEventListener("mousemove", () => {
+document.addEventListener("mousemove", (e) => {
   const t = Date.now();
-  if (t - lastMove > 200) { lastMove = t; ipcRenderer.sendToHost("mousemove"); }
+  if (t - lastMove > 120) { lastMove = t; ipcRenderer.sendToHost("mousemove", e.clientY); }   // a altura revela as abas
 }, true);
 document.addEventListener("keydown", (e) => {
   if (e.target.matches?.("input, textarea, [contenteditable]")) return;

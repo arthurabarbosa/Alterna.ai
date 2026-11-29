@@ -6,3 +6,5 @@ Thumbs.db
 # arquivos de cookies exportados (nunca suba isso)
 cookies*.txt
 *cookies*.json
+# rascunhos do ícone
+design/

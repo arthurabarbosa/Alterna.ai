@@ -114,10 +114,8 @@ body.maxed { --gap: 6px; }
 }
 body.blurred .sidebar { background: var(--raised); }
 .brand { height: 54px; flex: none; display: flex; align-items: center; gap: 10px; padding: 0 18px; font-weight: 700; font-size: 15px; letter-spacing: -.02em; }
-.brand .logo { width: 22px; height: 22px; stroke: none; }
-.brand .logo-back { fill: var(--label3); }
-.brand .logo-body { fill: var(--label); }
-.brand .logo-play { fill: var(--panel); }
+.brand .logo { width: 21px; height: 22px; fill: none; stroke: var(--label); stroke-width: 112; stroke-linecap: round; }
+.brand .logo-soft { stroke-opacity: .45; }
 .brand em { font-style: normal; color: var(--label3); font-weight: 600; }
 
 .seg-mode { position: relative; display: grid; grid-template-columns: 1fr 1fr; margin: 0 12px 10px; border-radius: 11px; padding: 3px; height: 36px; background: var(--fill2); box-shadow: inset 0 1px 2px rgba(0, 0, 0, .25); }
@@ -465,3 +463,60 @@ body.has-tabs .tb-title { display: none; }
 .mini-list .card.done .title { color: rgba(235, 235, 245, .5); }
 .ch-tabs a { display: inline-block; padding: 3px 10px; border-radius: 7px; color: var(--label2); font-size: 12px; font-weight: 550; border: 1px solid transparent; }
 .ch-tabs a.on { background: var(--tile); border-color: var(--tile-edge); box-shadow: var(--tile-shadow); color: var(--label); }
+
+/* ================================================================ para você: blocos 2x1 + mistura */
+.topics { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 470px), 1fr)); gap: 30px 34px; margin-bottom: 40px; align-items: start; }
+.topic header { display: flex; align-items: baseline; gap: 12px; margin-bottom: 12px; }
+.topic h2, .foryou-title { font-size: 16px; font-weight: 700; letter-spacing: -.015em; margin: 0; }
+.topic h2 { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.topic-more { border: 0; background: none; color: var(--label2); font-weight: 600; font-size: 12px; padding: 2px 4px; }
+.topic-more:hover { color: var(--accent); }
+.topic-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 16px; }
+.topic-grid .card { content-visibility: visible; min-width: 0; }
+.topic-grid .card:nth-child(n+3) { display: none; }
+.topic.open { grid-column: 1 / -1; }
+.topic.open .topic-grid { grid-template-columns: repeat(auto-fill, minmax(248px, 1fr)); }
+.topic.open .topic-grid .card { display: block; }
+.foryou-title { margin: 0 0 16px; padding-top: 22px; border-top: 1px solid var(--sep); }
+
+/* ================================================================ idioma, menu de contexto */
+.lang-btn { height: 22px; min-width: 30px; padding: 0 6px; border-radius: 7px; border: 1px solid var(--tile-edge); background: var(--tile); color: var(--label2); font-size: 10.5px; font-weight: 700; letter-spacing: .04em; }
+.lang-btn:hover { color: var(--label); }
+.ctx { position: fixed; z-index: 400; min-width: 190px; padding: 5px; border-radius: 11px; background: var(--pop); backdrop-filter: blur(30px) saturate(1.8); border: 1px solid var(--edge); box-shadow: 0 12px 34px rgba(0, 0, 0, .35); display: flex; flex-direction: column; }
+.ctx[hidden] { display: none; }
+.ctx button { border: 0; background: none; text-align: left; padding: 6px 10px; border-radius: 7px; font-weight: 500; }
+.ctx button:hover { background: var(--accent); color: var(--on-accent); }
+
+/* ================================================================ abas: ícone de vídeo e faixa no player */
+.tab > svg { width: 13px; height: 13px; color: var(--accent); }
+.p-tabs { position: absolute; top: 52px; left: 50%; z-index: 4; display: flex; gap: 4px; width: max-content; max-width: min(760px, calc(100% - 32px)); padding: 4px; border-radius: 13px;
+  background: rgba(28, 28, 32, .9); border: 1px solid rgba(255, 255, 255, .09); box-shadow: 0 10px 30px rgba(0, 0, 0, .45); color: #fff;
+  opacity: 0; transform: translate(-50%, -8px); pointer-events: none; transition: opacity .18s, transform .22s var(--ease), left .35s var(--ease);
+  --label: rgba(255, 255, 255, .93); --label2: rgba(235, 235, 245, .62); --label3: rgba(235, 235, 245, .4); --hover: rgba(255, 255, 255, .08); --fill: rgba(255, 255, 255, .14);
+  --tile: linear-gradient(180deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, .08)); --tile-edge: rgba(255, 255, 255, .12); --tile-shadow: none; }
+.p-tabs .tab { flex: 0 1 190px; }
+.p-tabs:empty { display: none; }
+#player.peek:not(.html-fs) .p-tabs { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+body.fullscreen #player .p-tabs { display: none; }
+#player.panel-open .p-tabs { left: calc((100% - 360px) / 2); }
+#pClose span, #pBack span { font-size: 12.5px; }
+
+/* ================================================================ YouTube Music */
+.music-host { position: absolute; inset: 54px 0 0 0; visibility: hidden; z-index: 1; }
+.music-host webview { width: 100%; height: 100%; display: flex; }
+.content.music-on .music-host { visibility: visible; z-index: 4; }
+.content.music-on .toolbar { border-bottom-color: var(--sep); }
+.content.music-on .tb-title { opacity: 1; transform: none; }
+.mini-music { display: grid; grid-template-columns: 36px 1fr; gap: 4px 9px; align-items: center; margin: 0 10px; padding: 8px; border-radius: 12px; border: 1px solid var(--tile-edge); background: var(--tile); }
+.mini-music[hidden] { display: none; }
+.mini-music img { width: 36px; height: 36px; border-radius: 7px; object-fit: cover; background: var(--fill); }
+.mm-text { min-width: 0; }
+.mm-text b, .mm-text small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mm-text b { font-size: 12px; }
+.mm-text small { font-size: 11px; color: var(--label3); }
+.mm-ctrl { grid-column: 1 / -1; display: flex; justify-content: center; gap: 10px; }
+.mm-ctrl button { width: 32px; height: 26px; border: 0; border-radius: 8px; background: none; color: var(--label2); display: grid; place-items: center; }
+.mm-ctrl button:hover { background: var(--hover); color: var(--label); }
+.mm-ctrl svg { width: 15px; height: 15px; }
+.mini-music .i-pause, .mini-music.playing .i-play { display: none; }
+.mini-music.playing .i-pause { display: block; }

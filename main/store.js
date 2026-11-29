@@ -3,7 +3,7 @@ const fs = require("fs");
 const path = require("path");
 
 const DEFAULT_SETTINGS = {
-  hl: "pt",
+  lang: "pt",
   theme: "system",
   colors: { study: "#0a84ff", daily: "#ff9f0a" },
   originalTitles: true,
