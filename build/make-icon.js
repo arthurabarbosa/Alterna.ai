@@ -47,7 +47,7 @@ function render(n, bare = false) {   // bare: só o "A" aqua, sem fundo (para o 
 }
 
 const sizes = [16, 24, 32, 48, 64, 128, 256];
-const pngs = sizes.map(render);
+const pngs = sizes.map((s) => render(s));   // (map passaria o índice como "bare")
 const head = Buffer.alloc(6); head.writeUInt16LE(1, 2); head.writeUInt16LE(sizes.length, 4);
 let offset = 6 + 16 * sizes.length;
 const dirs = sizes.map((s, i) => {
