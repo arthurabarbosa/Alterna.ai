@@ -1,4 +1,5 @@
-// Alterna.ai — processo principal do Electron: janela, login do YouTube, dados e API para a interface.
+// Processo principal do Electron: cria a janela, guarda os dados e responde à interface (objeto api).
+// Login fica em login.js, bloqueador em adblock.js, regras de recomendação em engine.js.
 const { app, BrowserWindow, ipcMain, session, shell, nativeTheme, dialog, screen, Menu, clipboard } = require("electron");
 const path = require("path");
 const fs = require("fs");
@@ -7,8 +8,10 @@ const { YT } = require("./yt");
 const { Engine } = require("./engine");
 const { parseLink } = require("./links");
 const { dataDir } = require("./datadir");
+const { PARTITION, setupLoginHeaders, openLogin, importCookies } = require("./login");
+const { setupAdblock } = require("./adblock");
+const { runShots } = require("./shots");
 
-const PARTITION = "persist:foco";
 const ROOT = path.join(__dirname, "..");
 const SHOT = process.argv.includes("--shot");          // modo de teste: tira prints e fecha
 // dados (canais, histórico, login) em %APPDATA%\Alterna.ai; FOCO_DATA aponta para uma pasta de teste
@@ -113,68 +116,35 @@ function createWindow() {
   });
 }
 
-// ------------------------------------------------------------------ login
-// O Google recusa login em navegadores "embutidos" (como o do Electron) ao perceber que ele se diz Chrome
-// mas não é o Chrome. A janela de login se apresenta como Firefox de forma consistente (cabeçalho,
-// dicas de cliente e propriedades do navigator) — mesma técnica de apps como Ferdium/Rambox.
-const FIREFOX_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:140.0) Gecko/20100101 Firefox/140.0";
-const loginContents = new Set();
-function setupLoginHeaders() {
-  ses.webRequest.onBeforeSendHeaders((d, cb) => {
-    if (!loginContents.has(d.webContentsId)) return cb({});
-    const h = {};
-    for (const [k, v] of Object.entries(d.requestHeaders)) if (!/^sec-ch-ua/i.test(k)) h[k] = v;
-    h["User-Agent"] = FIREFOX_UA;
-    cb({ requestHeaders: h });
-  });
-}
-
-function openLogin() {
-  return new Promise((resolve) => {
-    const w = new BrowserWindow({
-      parent: win, modal: true, width: 480, height: 680, title: L("Entrar no YouTube", "Sign in to YouTube"), autoHideMenuBar: true,
-      backgroundColor: "#ffffff",
-      webPreferences: { partition: PARTITION, contextIsolation: true, sandbox: true, preload: path.join(__dirname, "login-preload.js") },
-    });
-    const id = w.webContents.id;
-    loginContents.add(id);
-    w.on("closed", () => loginContents.delete(id));
-    w.webContents.setUserAgent(FIREFOX_UA);
-    const url = "https://accounts.google.com/ServiceLogin?service=youtube&uilel=3&passive=true&hl=" + L("pt-BR", "en") +
-      "&continue=" + encodeURIComponent(`https://www.youtube.com/signin?action_handle_signin=true&app=desktop&hl=${L("pt-BR", "en")}&next=%2F`);
-    w.loadURL(url).catch((e) => console.error("login load", e.message));
-    if (SHOT) w.webContents.on("did-finish-load", () => w.webContents.executeJavaScript(
-      "JSON.stringify({ua:navigator.userAgent,uad:typeof navigator.userAgentData,vendor:navigator.vendor,chrome:typeof window.chrome})").then((r) => console.log("login env", r)));
-    let done = false;
-    const check = async () => {
-      const c = await ytCookies();
-      if (!done && (c.SAPISID || c["__Secure-3PAPISID"]) && /youtube\.com/.test(w.webContents.getURL())) {
-        done = true; w.close(); resolve(true);
-      }
-    };
-    w.webContents.on("did-navigate", check);
-    w.webContents.on("did-navigate-in-page", check);
-    w.on("closed", () => { if (!done) resolve(false); });
-  });
-}
-
 // ------------------------------------------------------------------ API (interface → processo principal)
 const api = {
   feed: (a) => engine.feed(a),
+  // perfil: sugestão a partir do histórico, salvar e corrigir
+  profileSuggest: async () => ({ topics: await engine.suggestProfile(), history: Object.keys(store.data.history).length }),
+  profileSave: async ({ topics, avoid }) => {
+    const clean = (topics || []).filter((t) => t.name?.trim() && ["study", "daily"].includes(t.mode))
+      .map((t, i) => ({ id: t.id || "t" + Date.now().toString(36) + i, name: t.name.trim().slice(0, 60), mode: t.mode, examples: (t.examples || []).slice(0, 40), fixes: !!t.fixes, fixed: (t.fixed || []).slice(0, 200), auto: !!t.auto, count: +t.count || 0 }));
+    const hide = (avoid || []).map((w) => String(w).trim().slice(0, 40)).filter(Boolean).slice(0, 50);
+    store.settings.profile = { done: true, topics: clean, avoid: hide };
+    store.mark("data");
+    await engine.reclassify();
+    return { ok: true, topics: clean };
+  },
+  profileTeach: async ({ video, mode }) => ({ ok: await engine.teach(video, mode) }),
   discover: async (a) => {
     const d = await engine.discover(a);
     return { ...d, items: engine.annotate(d.items), sections: d.sections.map((sec) => ({ ...sec, items: engine.annotate(sec.items) })) };
   },
   search: async ({ q, mode, filter }) => {
     let items = engine.baseFilter(await engine.searchRaw(q), false);
-    if (filter && mode) { const ctx = engine.modeCtx(); items = items.filter((v) => engine.fitsMode(v, mode, ctx)); }
+    if (filter && mode) { await engine.prepare(items); const ctx = engine.modeCtx(); items = items.filter((v) => engine.fitsMode(v, mode, ctx)); }
     return { items: engine.annotate(items) };
   },
   video: async ({ id, mode }) => {
     const { info, related } = await yt.video(id);
     store.cache.rel[id] = { t: Date.now(), items: related }; store.mark("cache");
     let rel = engine.baseFilter(related);
-    if (mode) { const ctx = engine.modeCtx(); rel = rel.filter((v) => engine.fitsMode(v, mode, ctx)); }
+    if (mode) { await engine.prepare(rel); const ctx = engine.modeCtx(); rel = rel.filter((v) => engine.fitsMode(v, mode, ctx)); }
     info.subscribed = !!store.data.channels[info.channelId];
     return { info, related: engine.annotate(rel) };
   },
@@ -341,7 +311,7 @@ const api = {
       await setPlayerPrefs();
       yt.cfg = null;
     }
-    const ok = await openLogin();
+    const ok = await openLogin({ parent: win, ses, lang: store.settings.lang, shot: SHOT, ytCookies });
     if (!ok) return { ok: false };
     yt.cfg = null;
     return engine.syncAccount();
@@ -349,29 +319,7 @@ const api = {
   sync: () => engine.syncAccount(),
   // Plano B do login: cookies exportados do navegador (cookies.txt do formato Netscape, ou JSON)
   importCookies: async ({ text }) => {
-    let list = [];
-    const t = (text || "").trim();
-    if (t.startsWith("[")) {
-      try { list = JSON.parse(t).map((c) => ({ domain: c.domain, path: c.path || "/", secure: !!c.secure, httpOnly: !!c.httpOnly, exp: c.expirationDate, name: c.name, value: c.value })); } catch {}
-    } else {
-      for (const line of t.split(/\r?\n/)) {
-        const httpOnly = line.startsWith("#HttpOnly_");
-        if (!line || (line.startsWith("#") && !httpOnly)) continue;
-        const c = (httpOnly ? line.slice(10) : line).split("\t");
-        if (c.length >= 7) list.push({ domain: c[0], path: c[2], secure: c[3] === "TRUE", httpOnly, exp: +c[4], name: c[5], value: c[6] });
-      }
-    }
-    let n = 0;
-    for (const c of list) {
-      const host = (c.domain || "").replace(/^\./, "");
-      if (!/(^|\.)(youtube\.com|google\.com(\.[a-z]{2})?)$/.test(host) || !c.name) continue;
-      const hostOnly = c.name.startsWith("__Host-") || !c.domain.startsWith(".");
-      await ses.cookies.set({
-        url: `https://${host}${c.path || "/"}`, name: c.name, value: c.value, path: c.path || "/",
-        ...(hostOnly ? {} : { domain: c.domain }), secure: c.secure || c.name.startsWith("__Secure-") || c.name.startsWith("__Host-"),
-        httpOnly: c.httpOnly, ...(c.exp > 0 ? { expirationDate: c.exp } : {}),
-      }).then(() => n++).catch(() => {});
-    }
+    const n = await importCookies(ses, text);
     if (!n) throw new Error("Nenhum cookie do YouTube/Google encontrado no arquivo");
     yt.cfg = null;
     const r = await engine.syncAccount();
@@ -419,21 +367,6 @@ function playlistStats(items) {
   return { total, watched: Math.round(watched), doneCount, next };
 }
 
-// o player (página do YouTube) pergunta se o bloqueador está ligado
-const AB_LAYERS = (process.env.FOCO_AB || "prune,skip,net").split(",");   // (para testes)
-ipcMain.on("adblock-enabled", (e) => { e.returnValue = store?.settings.adblock !== false ? AB_LAYERS : false; });
-
-// 3ª camada do bloqueador: corta os servidores de anúncio/rastreio de anúncios na rede
-const AD_URLS = [
-  "*://*.doubleclick.net/*", "*://*.googlesyndication.com/*", "*://*.googleadservices.com/*",
-  "*://*.google-analytics.com/*", "*://www.youtube.com/pagead/*", "*://www.youtube.com/api/stats/ads*",
-  "*://www.youtube.com/get_midroll_info*", "*://www.youtube.com/youtubei/v1/player/ad_break*",
-  "*://*.youtube.com/pcs/activeview*", "*://www.youtube.com/pagead/adview*",
-];
-function setupAdblock() {
-  ses.webRequest.onBeforeRequest({ urls: AD_URLS }, (_d, cb) => cb({ cancel: store.settings.adblock !== false && AB_LAYERS.includes("net") }));
-}
-
 // idioma do YouTube (títulos traduzidos, contagens, player) acompanha o idioma do app
 const hlTag = () => L("pt-BR", "en");
 function setPlayerPrefs() {
@@ -468,15 +401,15 @@ app.whenReady().then(async () => {
   // modo cinema do YouTube + tema escuro na página do player
   await ses.cookies.set({ url: "https://www.youtube.com", domain: ".youtube.com", name: "wide", value: "1", path: "/", secure: true, expirationDate: Date.now() / 1000 + 3.15e7 }).catch(() => {});
   await setPlayerPrefs();
-  setupAdblock();
-  setupLoginHeaders();
+  setupAdblock(ses, () => store.settings.adblock !== false);
+  setupLoginHeaders(ses);
   yt = new YT({ fetch: (u, o) => ses.fetch(u, o), cookies: ytCookies, ua: CHROME_UA }, store.settings.lang === "en" ? "en" : "pt");
   engine = new Engine(store, yt, (ev) => send(ev));
   createWindow();
 
   // ao abrir: atualiza canais, sincroniza a conta (se logado) e pré-calcula as recomendações
   setTimeout(async () => {
-    engine.reclassify();   // aplica o classificador atual a canais e histórico importado
+    engine.reclassify().catch((e) => console.error("perfil", e));   // aplica o classificador atual a canais e histórico importado
     engine.scheduleRefresh(Object.keys(store.data.channels));
     if (store.data.account && Date.now() - (store.data.account.syncedAt || 0) > 3 * 3600e3) {
       try { await engine.syncAccount(); send("account-updated"); } catch (e) { console.error("sync", e.message); }
@@ -484,38 +417,9 @@ app.whenReady().then(async () => {
     for (const m of ["study", "daily"]) engine.discover({ mode: m }).catch(() => {});
   }, 300);
 
-  if (SHOT) runShots();
+  if (SHOT) runShots(win, store);
 });
 
 app.on("window-all-closed", () => { store?.flush(); app.quit(); });
 app.on("before-quit", () => store?.flush());
 
-// ------------------------------------------------------------------ prints de teste (npm run shot)
-async function runShots() {
-  const out = process.env.FOCO_SHOTS || path.join(app.getPath("temp"), "foco-shots");
-  fs.mkdirSync(out, { recursive: true });
-  const routes = (process.env.FOCO_ROUTES || "#/feed").split("|");
-  win.webContents.on("console-message", (e) => console.log("[ui]", e.level, e.message, e.sourceId?.split("/").pop(), e.lineNumber));
-  await new Promise((r) => win.webContents.once("did-finish-load", r));
-  for (const [i, r] of routes.entries()) {
-    const [hash, wait] = r.split("@");
-    if (hash.startsWith("in:")) {   // mouse de verdade: in:left|middle|right|ctrl|move:seletor CSS
-      const [, kind, ...rest] = hash.split(":");
-      const p = await win.webContents.executeJavaScript(`(() => { const r = document.querySelector(${JSON.stringify(rest.join(":"))})?.getBoundingClientRect(); return r ? { x: Math.round(r.x + r.width / 2), y: Math.round(r.y + Math.min(r.height / 2, 40)) } : null; })()`);
-      if (!p) console.log("[ui] sem elemento para", hash);
-      else {
-        const button = kind === "middle" || kind === "right" ? kind : "left", modifiers = kind === "ctrl" ? ["control"] : [];
-        win.webContents.sendInputEvent({ type: "mouseMove", ...p });
-        if (kind !== "move") for (const type of ["mouseDown", "mouseUp"]) win.webContents.sendInputEvent({ type, ...p, button, modifiers, clickCount: 1 });
-      }
-    } else if (hash.startsWith("js:")) await win.webContents.executeJavaScript(hash.slice(3)).catch((e) => console.error(e));
-    else await win.webContents.executeJavaScript(`location.hash = ${JSON.stringify(hash)}`);
-    await new Promise((res) => setTimeout(res, +(wait || 3500)));
-    await win.webContents.capturePage().then((img) => fs.writeFileSync(path.join(out, `${i}.png`), img.toPNG())).catch((e) => console.log("[ui] sem print", e.message));
-    for (const [j, w] of BrowserWindow.getAllWindows().filter((w) => w !== win).entries())
-      fs.writeFileSync(path.join(out, `${i}-w${j}.png`), (await w.webContents.capturePage()).toPNG());
-    console.log("shot", i, hash, BrowserWindow.getAllWindows().map((w) => `${w.getTitle()} <${w.webContents.getURL().slice(0, 80)}>`).join(" | "));
-  }
-  store.flush();
-  app.quit();
-}

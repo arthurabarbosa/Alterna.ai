@@ -1,3 +1,4 @@
+// Ponte segura entre a interface e o processo principal: expõe window.foco.call(rota, dados) e window.foco.on(evento).
 const { contextBridge, ipcRenderer } = require("electron");
 
 contextBridge.exposeInMainWorld("foco", {
