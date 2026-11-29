@@ -1,6 +1,6 @@
 @echo off
 rem Gera o Alterna.ai.exe, instala em %LOCALAPPDATA%\Programs\Alterna.ai e cria o atalho no Menu Iniciar.
-rem Rode de novo para atualizar (os dados ficam em %APPDATA%\Foco e nao sao apagados).
+rem Rode de novo para atualizar (os dados ficam em %APPDATA%\Alterna.ai e nao sao apagados).
 cd /d "%~dp0"
 tasklist /fi "imagename eq Alterna.ai.exe" | find /i "Alterna.ai.exe" >nul && (echo Feche o Alterna.ai antes de instalar. & pause & exit /b 1)
 if not exist "node_modules\electron\dist\electron.exe" (

@@ -6,12 +6,13 @@ const { Store } = require("./store");
 const { YT } = require("./yt");
 const { Engine } = require("./engine");
 const { parseLink } = require("./links");
+const { dataDir } = require("./datadir");
 
 const PARTITION = "persist:foco";
 const ROOT = path.join(__dirname, "..");
 const SHOT = process.argv.includes("--shot");          // modo de teste: tira prints e fecha
-// os dados (canais, histórico, login) continuam em %APPDATA%\Foco mesmo com o app renomeado para Alterna.ai
-app.setPath("userData", process.env.FOCO_DATA || path.join(app.getPath("appData"), "Foco"));
+// dados (canais, histórico, login) em %APPDATA%\Alterna.ai; FOCO_DATA aponta para uma pasta de teste
+app.setPath("userData", process.env.FOCO_DATA || dataDir(app.getPath("appData")));
 app.setName("Alterna.ai");
 
 // Uma janela só: abrir de novo (ou clicar num link alterna://) entrega o link para a que já está aberta.

@@ -1,4 +1,4 @@
-// Dados locais em JSON (%APPDATA%\Foco). Salva em segundo plano, com escrita atômica.
+// Dados locais em JSON (%APPDATA%\Alterna.ai). Salva em segundo plano, com escrita atômica.
 const fs = require("fs");
 const path = require("path");
 

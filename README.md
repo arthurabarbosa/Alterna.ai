@@ -41,11 +41,11 @@ YouTube is great for learning programming, but the home page mixes everything to
 
 | For you (Study) | Standard mode |
 |---|---|
-| ![](docs/screenshots/para-voce.png) | ![](docs/screenshots/modo-standard.png) |
+| ![For you screen in Study mode](docs/screenshots/para-voce.png) | ![For you screen in Standard mode](docs/screenshots/modo-standard.png) |
 
 | Playlist | Player |
 |---|---|
-| ![](docs/screenshots/playlist.png) | ![](docs/screenshots/player.png) |
+| ![Playlist with watched time and progress](docs/screenshots/playlist.png) | ![Cinema-style video player](docs/screenshots/player.png) |
 
 **Light theme**
 
@@ -62,7 +62,7 @@ npm start
 
 To install it as a Windows app (builds `Alterna.ai.exe` and adds a Start Menu shortcut), run `Instalar.cmd`.
 
-A ready-to-run Windows build is also available on the [Releases](https://github.com/arthurabarbosa/Alterna.ai/releases) page.
+A ready-to-run Windows build is also available on the [Releases](https://github.com/arthurabarbosa/Alterna.ai/releases) page. The executable is not code-signed, so Windows SmartScreen may warn you the first time: if you trust the download, click **More info** → **Run anyway**.
 
 ## Opening browser links in the app
 
@@ -84,7 +84,7 @@ You can also drag a YouTube link onto the window or paste it with `Ctrl+V`.
 - `main/player-preload.js`: turns the YouTube page into a cinema-style player and blocks ads.
 - `ui/`: the interface.
 
-All data stays on your computer (`%APPDATA%\Foco`).
+All data stays on your computer (`%APPDATA%\Alterna.ai`). Data from older versions (`%APPDATA%\Foco`) is moved there automatically on first launch.
 
 ## About
 
