@@ -367,7 +367,7 @@ function playlistStats(items) {
   return { total, watched: Math.round(watched), doneCount, next };
 }
 
-// idioma do YouTube (títulos traduzidos, contagens, player) acompanha o idioma do app
+// idioma do YouTube, acompanha o idioma do app
 const hlTag = () => L("pt-BR", "en");
 function setPlayerPrefs() {
   return ses.cookies.set({ url: "https://www.youtube.com", domain: ".youtube.com", name: "PREF", value: `f6=400&f7=100&hl=${hlTag()}&autoplay=false`,
@@ -422,4 +422,3 @@ app.whenReady().then(async () => {
 
 app.on("window-all-closed", () => { store?.flush(); app.quit(); });
 app.on("before-quit", () => store?.flush());
-
