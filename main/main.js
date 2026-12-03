@@ -80,8 +80,8 @@ function createWindow() {
     width: st.width || Math.min(1480, area.width - 80), height: st.height || Math.min(940, area.height - 60),
     x: st.x, y: st.y, minWidth: 860, minHeight: 560,
     title: "Alterna.ai", show: false,
-    titleBarStyle: "hidden",                 // sem barra do Windows: usamos os "semáforos" estilo macOS
-    backgroundMaterial: "acrylic",           // fundo translúcido (Windows 11) atrás da barra lateral
+    titleBarStyle: "hidden",
+    backgroundMaterial: "acrylic",
     backgroundColor: "#00000000",
     icon: path.join(ROOT, "build", "icon.ico"),
     webPreferences: {
@@ -92,7 +92,7 @@ function createWindow() {
   });
   if (st.maximized && !SHOT) win.maximize();
   win.loadFile(path.join(ROOT, "ui", "index.html"));
-  // em modo de teste a janela fica fora da tela (não atrapalha nem recebe cliques de verdade)
+  // em modo de teste a janela fica fora da tela
   win.once("ready-to-show", () => { if (!SHOT || process.env.FOCO_VISIBLE) return win.show(); win.unmaximize(); win.setBounds({ x: -6000, y: 0, width: 1508, height: 852 }); win.showInactive(); });
   const saveBounds = () => {
     if (win.isDestroyed() || SHOT) return;
