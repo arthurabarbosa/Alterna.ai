@@ -250,7 +250,8 @@ function extractVideos(root, now = Date.now() / 1000) {
   const out = [], seen = new Set();
   walk(root, (k, v) => {
     let item;
-    if (k === "videoRenderer" || k === "compactVideoRenderer" || k === "gridVideoRenderer") item = parseVideoRenderer(v, now);
+    // playlistVideoRenderer: formato das playlists que são da própria conta (as editáveis)
+    if (k === "videoRenderer" || k === "compactVideoRenderer" || k === "gridVideoRenderer" || k === "playlistVideoRenderer") item = parseVideoRenderer(v, now);
     else if (k === "lockupViewModel") item = parseLockup(v, now);
     else return;
     if (item && !seen.has(item.id)) { seen.add(item.id); out.push(item); }

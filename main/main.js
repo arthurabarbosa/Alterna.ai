@@ -205,7 +205,8 @@ const api = {
     let c = store.cache.pl[id];
     if (!c || force || Date.now() - c.t > 3600e3) {
       const p = await yt.playlist(id);
-      c = store.cache.pl[id] = { t: Date.now(), ...p };
+      c = { t: Date.now(), ...p };
+      if (p.videos.length) store.cache.pl[id] = c;   // lista vazia não fica guardada: pode ter sido um erro de leitura
       const keys = Object.keys(store.cache.pl);
       if (keys.length > 80) keys.sort((a, b) => store.cache.pl[a].t - store.cache.pl[b].t).slice(0, 20).forEach((k) => delete store.cache.pl[k]);
       store.mark("cache");
